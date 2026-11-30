@@ -3,6 +3,7 @@ import CompassMark from '../components/CompassMark'
 import { ArrowRight, MicIcon, ShieldIcon } from '../components/Icons'
 import { APP_NAME, APP_TAGLINE, TEAM_NAME } from '../config'
 import { activeInterview, useCases } from '../store/CaseStore'
+import { STATUS_TEXT, useBackendStatus } from '../hooks/useBackendStatus'
 
 const CHIPS = [
   { pos: 'left-1/2 top-0 -translate-x-1/2', label: 'Voice-first' },
@@ -20,6 +21,7 @@ const STEPS = [
 
 export default function Landing() {
   const { cases, loadDemoCase, startInterview } = useCases()
+  const backend = useBackendStatus()
   const navigate = useNavigate()
   const list = Object.values(cases).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
@@ -40,7 +42,15 @@ export default function Landing() {
           <CompassMark size={36} animated={false} />
           <span className="font-display text-lg font-bold">{APP_NAME}</span>
         </div>
-        <span className="text-sm text-muted">Build for Bharat · team {TEAM_NAME}</span>
+        <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-muted">
+          <span
+            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${backend === 'ready' ? 'bg-mint-200 text-ink' : backend === 'checking' ? 'bg-white text-muted' : 'bg-warn-bg text-warn'}`}
+            title="Speech-to-text status"
+          >
+            Wispr Flow: {STATUS_TEXT[backend]}
+          </span>
+          <span className="hidden sm:inline">Build for Bharat · team {TEAM_NAME}</span>
+        </div>
       </header>
 
       <main className="mx-auto max-w-7xl px-4 sm:px-8">

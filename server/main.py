@@ -5,13 +5,17 @@ The browser records audio, converts it to 16 kHz WAV and sends it here.
 This server adds the secret Wispr Flow API key and forwards it to Wispr,
 so the key never reaches the browser.
 
-Run:
+Run with Docker (from the project root):  docker compose up
+Run locally:
     pip install -r requirements.txt
-    cp .env.example .env        # then put your WISPR_API_KEY in .env
     uvicorn main:app --reload --port 8000
+
+Settings come from environment variables (see the root .env.example).
+The server starts fine without a key; transcription then answers "key not set".
 """
 
 import os
+from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
@@ -19,11 +23,26 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+# Root .env (shared with the frontend), then any server/.env. Both are optional.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 load_dotenv()
 
-WISPR_API_KEY = os.getenv("WISPR_API_KEY", "")
+
+def _real_key(value: str) -> str:
+    """Treat empty or placeholder values (as in .env.example) as 'not set'."""
+    v = value.strip()
+    if not v or v.lower().startswith("your") or "placeholder" in v.lower():
+        return ""
+    return v
+
+
+WISPR_API_KEY = _real_key(os.getenv("WISPR_API_KEY", ""))
 WISPR_URL = os.getenv("WISPR_URL", "https://platform-api.wisprflow.ai/api/v1/dash/api")
-ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
+ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:5173").split(",")
+    if o.strip()
+]
 
 # 25 MB limit from Wispr, base64 adds ~33%
 MAX_AUDIO_B64_CHARS = 25 * 1024 * 1024 * 4 // 3
@@ -50,13 +69,17 @@ class TranscribeResponse(BaseModel):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "wispr_key_set": bool(WISPR_API_KEY)}
+    return {
+        "ok": True,
+        "wispr_key_set": bool(WISPR_API_KEY),
+        "wispr": "ready" if WISPR_API_KEY else "key not set",
+    }
 
 
 @app.post("/api/transcribe", response_model=TranscribeResponse)
 async def transcribe(req: TranscribeRequest):
     if not WISPR_API_KEY:
-        raise HTTPException(500, "WISPR_API_KEY is not set on the server")
+        raise HTTPException(503, "Wispr Flow key not set. Add WISPR_API_KEY to .env and restart.")
     if not req.audio:
         raise HTTPException(400, "No audio received")
     if len(req.audio) > MAX_AUDIO_B64_CHARS:

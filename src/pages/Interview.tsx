@@ -5,6 +5,7 @@ import CluePanel from '../components/CluePanel'
 import { AlertIcon, KeyboardIcon, MicIcon, SpeakerIcon, StopIcon } from '../components/Icons'
 import { DEFAULT_STT_ENGINE, processAnswer, USE_MOCK, type SttEngine } from '../api/client'
 import { useWisprRecorder } from '../hooks/useWisprRecorder'
+import { STATUS_TEXT, useBackendStatus } from '../hooks/useBackendStatus'
 import { GAZETTEER, NAME_SPELLINGS } from '../mock/gazetteer'
 import { useSpeak } from '../hooks/useSpeak'
 import { useSpeechRecognition, type FinalSpeech } from '../hooks/useSpeechRecognition'
@@ -45,7 +46,11 @@ export default function Interview() {
   const tts = useSpeak()
   const ttsLang = QUESTION_LANG_SPEECH[lang]
   const recLang = lang === 'en' ? 'en-IN' : langInfo.speechLang
-  const [engine, setEngine] = useState<SttEngine>(DEFAULT_STT_ENGINE)
+  const [chosenEngine, setEngine] = useState<SttEngine>(DEFAULT_STT_ENGINE)
+  const backend = useBackendStatus()
+  const wisprAvailable = backend === 'ready'
+  // No key or no server: fall back to browser speech so the demo keeps working
+  const engine: SttEngine = chosenEngine === 'wispr' && (backend === 'key-not-set' || backend === 'offline') ? 'browser' : chosenEngine
   const [speechMeta, setSpeechMeta] = useState<{ quiet: boolean; detected?: string; engine: SttEngine | 'typed' } | null>(null)
   const wisprCodes = useMemo(() => (lang === 'en' ? ['en'] : langInfo.wisprCodes), [lang, langInfo])
   // Place names and other uncommon words, so Wispr Flow spells them correctly
@@ -337,12 +342,14 @@ export default function Interview() {
                         <button
                           key={e}
                           type="button"
-                          disabled={listening || rec.busy}
+                          disabled={listening || rec.busy || (e === 'wispr' && !wisprAvailable)}
                           onClick={() => setEngine(e)}
                           aria-pressed={engine === e}
-                          className={`cursor-pointer rounded-md px-2.5 py-1.5 ${engine === e ? 'bg-white text-ink shadow-sm' : 'text-muted'}`}
+                          className={`cursor-pointer rounded-md px-2.5 py-1.5 disabled:cursor-not-allowed ${engine === e ? 'bg-white text-ink shadow-sm' : 'text-muted'}`}
                         >
-                          {e === 'wispr' ? 'Wispr Flow' : 'Browser speech'}
+                          {e === 'wispr'
+                            ? `Wispr Flow${backend === 'ready' ? '' : ` · ${STATUS_TEXT[backend]}`}`
+                            : 'Browser speech'}
                         </button>
                       ))}
                     </div>
