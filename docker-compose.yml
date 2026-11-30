@@ -1,16 +1,17 @@
 # Start everything:  docker compose up --build
 # Then open http://localhost:3000
 #
-# Works with no .env file and no keys. Values below fall back to safe defaults;
-# copy .env.example to .env to change them. Without WISPR_API_KEY the app runs
-# and shows "Wispr Flow: key not set", using browser speech instead.
+# Works with no .env file and no keys. Audio transcription and live clue
+# extraction need GROQ_API_KEY; typing and demo answers remain available.
 
 services:
   api:
     build: ./server
     environment:
-      WISPR_API_KEY: ${WISPR_API_KEY:-}
-      WISPR_URL: ${WISPR_URL:-https://platform-api.wisprflow.ai/api/v1/dash/api}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-qwen/qwen3.8-27b}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_STT_MODEL: ${GROQ_STT_MODEL:-whisper-large-v3}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
     ports:
       - "8000:8000"
@@ -25,7 +26,6 @@ services:
     build:
       context: .
       args:
-        VITE_STT_ENGINE: ${VITE_STT_ENGINE:-wispr}
         VITE_USE_MOCK: ${VITE_USE_MOCK:-true}
         VITE_API_URL: ${VITE_API_URL:-}
     ports:

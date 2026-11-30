@@ -3,13 +3,13 @@ import { Link, useParams } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import CluePanel from '../components/CluePanel'
 import { AlertIcon, KeyboardIcon, MicIcon, SpeakerIcon, StopIcon } from '../components/Icons'
-import { DEFAULT_STT_ENGINE, processAnswer, USE_MOCK, type SttEngine } from '../api/client'
-import { useWisprRecorder } from '../hooks/useWisprRecorder'
+import { processAnswer, USE_MOCK } from '../api/client'
+import { useGroqRecorder } from '../hooks/useGroqRecorder'
 import { STATUS_TEXT, useBackendStatus } from '../hooks/useBackendStatus'
 import { useDuckMusic } from '../hooks/useMusic'
 import { GAZETTEER, NAME_SPELLINGS } from '../mock/gazetteer'
 import { useSpeak } from '../hooks/useSpeak'
-import { useSpeechRecognition, type FinalSpeech } from '../hooks/useSpeechRecognition'
+import type { FinalSpeech } from '../types'
 import { INTERVIEW_STEPS } from '../mock/questions'
 import { activeInterview, useCases } from '../store/CaseStore'
 import { getLanguage, getRegion, isRtl, QUESTION_LANG_LABEL, QUESTION_LANG_NAME, QUESTION_LANG_SPEECH, type QuestionLang } from '../lib/languages'
@@ -46,15 +46,10 @@ export default function Interview() {
 
   const tts = useSpeak()
   const ttsLang = QUESTION_LANG_SPEECH[lang]
-  const recLang = lang === 'en' ? 'en-IN' : langInfo.speechLang
-  const [chosenEngine, setEngine] = useState<SttEngine>(DEFAULT_STT_ENGINE)
   const backend = useBackendStatus()
-  const wisprAvailable = backend === 'ready'
-  // No key or no server: fall back to browser speech so the demo keeps working
-  const engine: SttEngine = chosenEngine === 'wispr' && (backend === 'key-not-set' || backend === 'offline') ? 'browser' : chosenEngine
-  const [speechMeta, setSpeechMeta] = useState<{ quiet: boolean; detected?: string; engine: SttEngine | 'typed' } | null>(null)
-  const wisprCodes = useMemo(() => (lang === 'en' ? ['en'] : langInfo.wisprCodes), [lang, langInfo])
-  // Place names and other uncommon words, so Wispr Flow spells them correctly
+  const [speechMeta, setSpeechMeta] = useState<{ quiet: boolean; detected?: string; source: 'groq' | 'typed' | 'sample' } | null>(null)
+  const sttCodes = useMemo(() => (lang === 'en' ? ['en'] : langInfo.sttCodes), [lang, langInfo])
+  // Place names and other uncommon words retained for API compatibility.
   const dictionary = useMemo(
     () => [
       ...new Set([
@@ -78,7 +73,7 @@ export default function Interview() {
       const interview = activeInterview(patientCase)
       setPhase('processing')
       setNote(null)
-      setSpeechMeta({ quiet: !!speech.quiet, detected: speech.detectedLanguage, engine: speech.engine ?? 'typed' })
+      setSpeechMeta({ quiet: !!speech.quiet, detected: speech.detectedLanguage, source: speech.source ?? 'typed' })
       try {
         const r = await processAnswer({
           caseId: patientCase.id,
@@ -99,11 +94,9 @@ export default function Interview() {
     [patientCase, question.id],
   )
 
-  const browserRec = useSpeechRecognition(recLang, handleFinal)
-  const wisprRec = useWisprRecorder(wisprCodes, dictionary, handleFinal)
-  const rec = engine === 'wispr' ? wisprRec : browserRec
+  const rec = useGroqRecorder(sttCodes, dictionary, handleFinal)
   // Keep music out of recordings and away from the read-aloud voice
-  useDuckMusic('recording', browserRec.listening || wisprRec.listening)
+  useDuckMusic('recording', rec.listening)
   useDuckMusic('read-aloud', tts.speaking)
 
   // Read each new question aloud (browsers may block this until the first tap).
@@ -178,12 +171,11 @@ export default function Interview() {
 
   const onTypedSubmit = (e: FormEvent) => {
     e.preventDefault()
-    if (typed.trim()) handleFinal({ text: typed.trim(), confidence: null })
+    if (typed.trim()) handleFinal({ text: typed.trim(), confidence: null, source: 'typed' })
   }
 
   const finish = () => {
-    browserRec.stop()
-    wisprRec.stop()
+    rec.stop()
     tts.cancel()
     endInterview(patientCase.id)
     setPhase('done')
@@ -199,11 +191,9 @@ export default function Interview() {
 
   const mmss = `${Math.floor(rec.elapsed / 60)}:${String(rec.elapsed % 60).padStart(2, '0')}`
   const micLabel = listening
-    ? engine === 'wispr'
-      ? `Recording ${mmss} · tap to stop`
-      : 'Listening… tap to stop'
+    ? `Recording ${mmss} · tap to stop`
     : rec.busy
-      ? 'Transcribing with Wispr Flow…'
+      ? 'Transcribing with Groq Whisper…'
       : phase === 'processing'
       ? 'Finding clues…'
       : phase === 'review'
@@ -297,9 +287,9 @@ export default function Interview() {
                   </p>
                 )}
                 {langInfo.note && lang !== 'en' && (
-                  <p className={`mt-2 rounded-lg px-3 py-2 text-xs ${langInfo.wisprNative ? 'bg-mint-50 text-muted' : 'bg-warn-bg text-warn'}`}>
+                  <p className={`mt-2 rounded-lg px-3 py-2 text-xs ${langInfo.sttNative ? 'bg-mint-50 text-muted' : 'bg-warn-bg text-warn'}`}>
                     {langInfo.note}
-                    {!langInfo.wisprNative && ' Ask in Kannada if the patient understands it, or use “Type instead”.'}
+                    {!langInfo.sttNative && ' Ask in Kannada if the patient understands it, or use “Type instead”.'}
                   </p>
                 )}
               </div>
@@ -325,8 +315,7 @@ export default function Interview() {
                   {listening && rec.interim && <p className="text-base text-ink">{rec.interim}</p>}
                   {!listening && phase === 'ready' && !note && !rec.error && (
                     <p className="text-sm text-muted">
-                      Listening for {lang === 'en' ? 'English' : langInfo.label}
-                      {engine === 'wispr' ? ' with Wispr Flow' : ' with browser speech'}. Mixed speech and regional accents are fine.
+                      Recording {lang === 'en' ? 'English' : langInfo.label} for Groq Whisper. Mixed speech and regional accents are fine.
                     </p>
                   )}
                   {note && <p className="text-sm font-semibold text-sea">{note}</p>}
@@ -334,36 +323,19 @@ export default function Interview() {
                     <p className="flex items-center gap-1.5 text-sm font-semibold text-danger"><AlertIcon size={16} /> {rec.error}</p>
                   )}
                   {!rec.supported && (
-                    <p className="text-sm text-warn">
-                      {engine === 'wispr'
-                        ? 'This browser can’t record audio. Try Chrome or Edge, or type the answer below.'
-                        : 'Browser speech isn’t available here. Switch to Wispr Flow, use Chrome, or type the answer below.'}
-                    </p>
+                    <p className="text-sm text-warn">This browser can’t record audio. Try a browser with microphone recording support, or type the answer below.</p>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <div role="group" aria-label="Speech engine" className="flex rounded-lg bg-mint-100 p-0.5 text-xs font-semibold">
-                      {(['wispr', 'browser'] as const).map((e) => (
-                        <button
-                          key={e}
-                          type="button"
-                          disabled={listening || rec.busy || (e === 'wispr' && !wisprAvailable)}
-                          onClick={() => setEngine(e)}
-                          aria-pressed={engine === e}
-                          className={`cursor-pointer rounded-md px-2.5 py-1.5 disabled:cursor-not-allowed ${engine === e ? 'bg-surface text-ink shadow-sm' : 'text-muted'}`}
-                        >
-                          {e === 'wispr'
-                            ? `Wispr Flow${backend === 'ready' ? '' : ` · ${STATUS_TEXT[backend]}`}`
-                            : 'Browser speech'}
-                        </button>
-                      ))}
-                    </div>
+                    <span className="rounded-lg bg-mint-100 px-2.5 py-1.5 text-xs font-semibold text-muted">
+                      Groq Whisper · {STATUS_TEXT[backend]}
+                    </span>
                     <button type="button" onClick={() => setShowTyped(!showTyped)} className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-sea">
                       <KeyboardIcon size={16} /> {showTyped ? 'Hide typing' : 'Type instead'}
                     </button>
                     {USE_MOCK && phase === 'ready' && !listening && (
                       <button
                         type="button"
-                        onClick={() => handleFinal({ ...step.sample })}
+                        onClick={() => handleFinal({ ...step.sample, source: 'sample' })}
                         className="cursor-pointer text-sm font-semibold text-muted underline decoration-dotted underline-offset-4"
                       >
                         Use sample answer (demo)
@@ -404,11 +376,11 @@ export default function Interview() {
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="text-[13px] text-muted">
-                        {speechMeta?.engine === 'wispr'
-                          ? `Transcribed by Wispr Flow${speechMeta.detected ? ` · detected: ${langName(speechMeta.detected)}` : ''}`
-                          : speechMeta?.engine === 'browser'
-                            ? 'Browser speech · confidence'
-                            : 'Typed or sample answer'}
+                        {speechMeta?.source === 'groq'
+                          ? `Transcribed by Groq Whisper${speechMeta.detected ? ` · detected: ${langName(speechMeta.detected)}` : ''}`
+                          : speechMeta?.source === 'typed'
+                            ? 'Typed answer'
+                            : 'Sample answer'}
                       </span>
                       {confPct === null ? null : (
                         <>

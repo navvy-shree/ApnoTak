@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getBackendStatus, type BackendStatus } from '../api/client'
 
-/** Checks once whether the backend is up and whether the Wispr Flow key is set. */
+/** Checks once whether the backend is up and Groq transcription is configured. */
 export function useBackendStatus() {
   const [status, setStatus] = useState<BackendStatus>('checking')
   useEffect(() => {

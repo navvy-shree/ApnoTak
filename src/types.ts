@@ -61,6 +61,15 @@ export interface ProcessResult {
   understood: string | null
 }
 
+/** Transcript or manual answer submitted to the clue processor. */
+export interface FinalSpeech {
+  text: string
+  confidence: number | null
+  quiet?: boolean
+  detectedLanguage?: string
+  source?: 'groq' | 'typed' | 'sample'
+}
+
 export interface Lead {
   id: string
   area: string

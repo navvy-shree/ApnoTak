@@ -15,7 +15,7 @@ const CHIPS = [
 ]
 
 const STEPS = [
-  { n: '01', title: 'Ask by voice', body: 'Simple questions are read aloud one at a time. Answers are transcribed by Wispr Flow in the patient’s own language.' },
+  { n: '01', title: 'Ask by voice', body: 'Simple questions are read aloud one at a time. Answers are transcribed by Groq Whisper in the patient’s own language.' },
   { n: '02', title: 'Capture every clue', body: 'Names, places, landmarks and family members are saved with the patient’s exact words.' },
   { n: '03', title: 'Connect interviews', body: 'Clues from different shifts are linked, and contradictions are flagged.' },
   { n: '04', title: 'Suggest, never decide', body: 'Possible leads are explained and marked unverified. Staff make every decision.' },
@@ -49,7 +49,7 @@ export default function Landing() {
             className={`rounded-full px-2.5 py-1 text-xs font-semibold ${backend === 'ready' ? 'bg-mint-200 text-ink' : backend === 'checking' ? 'bg-surface text-muted' : 'bg-warn-bg text-warn'}`}
             title="Speech-to-text status"
           >
-            Wispr Flow: {STATUS_TEXT[backend]}
+            Groq Whisper: {STATUS_TEXT[backend]}
           </span>
           <span className="hidden sm:inline">Build for Bharat · team {TEAM_NAME}</span>
           <MusicToggle />
@@ -61,14 +61,14 @@ export default function Landing() {
         <section className="grid items-center gap-10 py-8 lg:grid-cols-2 lg:py-14">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-[13px] font-semibold text-sea">
-              <MicIcon size={14} /> Voice-first · ಕನ್ನಡ + 18 more languages · powered by Wispr Flow
+              <MicIcon size={14} /> Voice-first · ಕನ್ನಡ + 18 more languages · powered by Groq Whisper
             </p>
             <h1 className="mt-5 font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{APP_NAME}</h1>
             <p className="mt-4 max-w-xl text-2xl font-medium leading-snug text-ink">{APP_TAGLINE}</p>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
               Some patients arrive unable to say who they are. They may remember only a village, a temple or a sister’s
               name. {APP_NAME} helps hospital staff collect those pieces by voice, in Kannada, the other languages
-              of Karnataka and every Indian language Wispr Flow supports, and connect them across interviews.
+              of Karnataka and supported Indian languages, and connect them across interviews.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">

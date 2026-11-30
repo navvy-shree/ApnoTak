@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { transcribeWithWispr } from '../api/client'
+import { transcribeWithGroq } from '../api/client'
+import type { FinalSpeech } from '../types'
 import { blobToWav16kBase64 } from '../lib/wav'
-import type { FinalSpeech } from './useSpeechRecognition'
 
 const MAX_SECONDS = 60
 const QUIET_RMS = 0.01
 
-/**
- * Records from the mic, converts to 16 kHz WAV and sends it to Wispr Flow
- * through our backend. Same shape as useSpeechRecognition so the UI can switch.
- */
-export function useWisprRecorder(languageCodes: string[], dictionary: string[], onFinal: (r: FinalSpeech) => void) {
+/** Records microphone audio, converts it to WAV, then transcribes through the backend. */
+export function useGroqRecorder(
+  languageCodes: string[],
+  dictionary: string[],
+  onFinal: (result: FinalSpeech) => void,
+) {
   const supported =
     typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'
 
@@ -25,15 +26,16 @@ export function useWisprRecorder(languageCodes: string[], dictionary: string[], 
   const chunksRef = useRef<Blob[]>([])
   const onFinalRef = useRef(onFinal)
   const optsRef = useRef({ languageCodes, dictionary })
+
   useEffect(() => {
     onFinalRef.current = onFinal
     optsRef.current = { languageCodes, dictionary }
   }, [onFinal, languageCodes, dictionary])
 
   const cleanup = useCallback(() => {
-    if (timerRef.current) window.clearInterval(timerRef.current)
+    if (timerRef.current !== null) window.clearInterval(timerRef.current)
     timerRef.current = null
-    streamRef.current?.getTracks().forEach((t) => t.stop())
+    streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
   }, [])
 
@@ -51,72 +53,77 @@ export function useWisprRecorder(languageCodes: string[], dictionary: string[], 
     const blob = new Blob(chunksRef.current, { type: recorderRef.current?.mimeType || 'audio/webm' })
     chunksRef.current = []
     if (blob.size === 0) {
-      setError("Nothing was recorded. Try again.")
+      setError('No audio was recorded. Check the microphone and try again.')
       return
     }
+
     setBusy(true)
+    setError(null)
     try {
       const audio = await blobToWav16kBase64(blob)
       if (audio.seconds < 0.4) {
         setError('The recording was too short. Hold the mic a little longer.')
         return
       }
-      const res = await transcribeWithWispr({
+      const response = await transcribeWithGroq({
         audio: audio.base64,
         language: optsRef.current.languageCodes,
         dictionary: optsRef.current.dictionary,
       })
-      if (!res.text.trim()) {
-        setError("Wispr Flow didn't hear any words. Try again, closer to the patient.")
+      if (!response.text.trim()) {
+        setError('Groq Whisper did not detect any words. Try again closer to the patient.')
         return
       }
       onFinalRef.current({
-        text: res.text.trim(),
+        text: response.text.trim(),
         confidence: null,
         quiet: audio.rms < QUIET_RMS,
-        detectedLanguage: res.detectedLanguage,
-        engine: 'wispr',
+        detectedLanguage: response.detectedLanguage,
+        source: 'groq',
       })
-    } catch (e) {
-      setError(e instanceof Error ? `Transcription failed: ${e.message}` : 'Transcription failed.')
+    } catch (cause) {
+      setError(cause instanceof Error ? `Transcription failed: ${cause.message}` : 'Transcription failed. Please try again.')
     } finally {
       setBusy(false)
     }
   }, [cleanup])
 
   const start = useCallback(async () => {
-    if (!supported) return
+    if (!supported) {
+      setError('Audio recording is not supported in this browser. Type the answer instead.')
+      return
+    }
     setError(null)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       })
       streamRef.current = stream
-      const rec = new MediaRecorder(stream)
+      const recorder = new MediaRecorder(stream)
       chunksRef.current = []
-      rec.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data)
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data)
       }
-      rec.onstop = () => void handleStop()
-      recorderRef.current = rec
-      rec.start()
+      recorder.onstop = () => void handleStop()
+      recorderRef.current = recorder
+      recorder.start()
       setListening(true)
       setElapsed(0)
       const startedAt = Date.now()
       timerRef.current = window.setInterval(() => {
-        const s = Math.floor((Date.now() - startedAt) / 1000)
-        setElapsed(s)
-        if (s >= MAX_SECONDS && rec.state === 'recording') rec.stop()
+        const seconds = Math.floor((Date.now() - startedAt) / 1000)
+        setElapsed(seconds)
+        if (seconds >= MAX_SECONDS && recorder.state === 'recording') recorder.stop()
       }, 250)
-    } catch (e) {
+    } catch (cause) {
       cleanup()
-      const name = e instanceof DOMException ? e.name : ''
+      const name = cause instanceof DOMException ? cause.name : ''
       setError(
         name === 'NotAllowedError'
-          ? 'Microphone access is blocked. Allow the mic in the browser address bar.'
+          ? 'Microphone access is blocked. Allow microphone access in the browser settings.'
           : name === 'NotFoundError'
-            ? 'No microphone was found.'
-            : 'Could not start the microphone.',
+            ? 'No microphone was found. Connect a microphone or type the answer instead.'
+            : 'Could not start microphone recording. Check the microphone and try again.',
       )
     }
   }, [supported, handleStop, cleanup])

@@ -49,7 +49,7 @@ export default function NewCase() {
 
           <fieldset>
             <legend className="mb-1 text-sm font-semibold">Language the patient speaks</legend>
-            <p className="mb-3 text-xs text-muted">Speech is transcribed with Wispr Flow.</p>
+            <p className="mb-3 text-xs text-muted">Speech is transcribed with Groq Whisper. Typing is available if audio transcription is unavailable.</p>
             {LANGUAGE_GROUPS.map((g) => (
               <div key={g.id} className="mb-4">
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">{g.label}</p>
@@ -69,7 +69,7 @@ export default function NewCase() {
                       />
                       <span className="block text-[15px] font-semibold">{l.native}</span>
                       {l.label !== l.native && <span className="text-xs text-muted">{l.label}</span>}
-                      {!l.wisprNative && (
+                      {!l.sttNative && (
                         <span className="mt-1.5 block w-fit rounded bg-warn-bg px-1.5 py-0.5 text-[10px] font-semibold text-warn">
                           closest model
                         </span>
@@ -79,7 +79,7 @@ export default function NewCase() {
                 </div>
               </div>
             ))}
-            {lang.note && <p className={`text-sm ${lang.wisprNative ? 'text-muted' : 'text-warn'}`}>{lang.note}</p>}
+            {lang.note && <p className={`text-sm ${lang.sttNative ? 'text-muted' : 'text-warn'}`}>{lang.note}</p>}
           </fieldset>
 
           <fieldset>
@@ -104,7 +104,7 @@ export default function NewCase() {
               ))}
             </div>
             <p className="mt-2 text-xs text-muted">
-              The accent helps the speech service. It is also a clue in itself, and is saved as unverified.
+              The accent helps interpret the recording. It is also a clue in itself, and is saved as unverified.
             </p>
           </fieldset>
 
