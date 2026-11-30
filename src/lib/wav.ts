@@ -1,6 +1,6 @@
 /**
  * Converts a recorded audio blob (webm/ogg/mp4 from MediaRecorder) into
- * base64-encoded 16 kHz mono 16-bit WAV, the format Wispr Flow expects.
+ * base64-encoded 16 kHz mono 16-bit WAV for the backend transcription API.
  */
 const TARGET_RATE = 16000
 

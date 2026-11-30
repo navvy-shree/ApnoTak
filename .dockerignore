@@ -1,8 +1,7 @@
-node_modules
-dist
-.git
 .env
 .env.*
 !.env.example
-server
-*.log
+node_modules/
+dist/
+.git/
+.DS_Store

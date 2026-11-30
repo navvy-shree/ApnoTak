@@ -4,19 +4,13 @@ import { mockProcessAnswer } from '../mock/mockExtract'
 /**
  * Every backend call goes through this file.
  *
- * VITE_STT_ENGINE   "wispr" (default) records audio and transcribes it with
- *                   Wispr Flow through our backend; "browser" uses the
- *                   browser's built-in speech recognition (no backend needed).
  * VITE_USE_MOCK     "true" (default) extracts clues with the offline mock;
  *                   "false" calls the backend's /api/process-answer.
  * VITE_API_URL      backend base URL. Empty means same origin (Docker: nginx
  *                   forwards /api to the backend container).
  *
- * The Wispr Flow API key lives ONLY on the backend (server/.env).
+ * The Groq API key lives only on the backend and is never sent to the browser.
  */
-export type SttEngine = 'wispr' | 'browser'
-
-export const DEFAULT_STT_ENGINE: SttEngine = import.meta.env.VITE_STT_ENGINE === 'browser' ? 'browser' : 'wispr'
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
@@ -55,21 +49,21 @@ export async function getBackendStatus(): Promise<Exclude<BackendStatus, 'checki
     const res = await fetch(`${API_URL}/api/health`, { signal: ctrl.signal })
     clearTimeout(t)
     if (!res.ok) return 'offline'
-    const j = (await res.json()) as { wispr_key_set?: boolean }
-    return j.wispr_key_set ? 'ready' : 'key-not-set'
+    const j = (await res.json()) as { groq_stt_available?: boolean }
+    return j.groq_stt_available ? 'ready' : 'key-not-set'
   } catch {
     return 'offline'
   }
 }
 
-// ── Speech to text (Wispr Flow, via backend proxy) ─────────────────
+// ── Speech to text (Groq Whisper, via backend proxy) ───────────────
 
 export interface TranscribeInput {
   /** base64 16 kHz mono WAV */
   audio: string
   /** ISO 639-1 codes, e.g. ["kn"] or ["kn", "en"] for mixed speech */
   language: string[]
-  /** Uncommon words Wispr should spell correctly (place names etc.) */
+  /** Uncommon words that may help with spelling in the transcription. */
   dictionary: string[]
 }
 
@@ -78,7 +72,7 @@ export interface TranscribeResult {
   detectedLanguage?: string
 }
 
-export async function transcribeWithWispr(input: TranscribeInput): Promise<TranscribeResult> {
+export async function transcribeWithGroq(input: TranscribeInput): Promise<TranscribeResult> {
   const r = await postJson<{ text: string; detected_language?: string }>('/api/transcribe', input)
   return { text: r.text ?? '', detectedLanguage: r.detected_language }
 }

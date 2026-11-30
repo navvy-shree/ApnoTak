@@ -1,18 +1,7 @@
 /**
- * Languages the app supports.
- *
- * Speech-to-text runs on Wispr Flow (via our backend). Wispr Flow lists these
- * Indian languages: Hindi, Hinglish, Bengali, Tamil, Telugu, Malayalam, Kannada,
- * Gujarati, Marathi, Punjabi, Assamese, Sanskrit, Urdu and Sindhi (+ English).
- * Source: https://docs.wisprflow.ai/articles/5949239711-speak-in-100-languages
- *
- * Karnataka's languages without their own Wispr model (Tulu, Konkani, Kodava,
- * Beary, Lambani) send the closest supported languages and are flagged in the UI.
- *
- * `wisprCodes`  ISO 639-1 codes sent to Wispr. One code forces that language;
- *               several let Wispr pick among them (used for mixed speech).
- * `speechLang`  browser Web Speech model, used only as the fallback engine.
- * `questionLang` language the questions are shown and read aloud in.
+ * Speech-to-text uses Groq Whisper through the backend. The app's language
+ * choices map to ISO 639-1 codes; for mixed or regional languages, the first
+ * configured code is sent as the primary language hint.
  */
 export type QuestionLang = 'kn' | 'en' | 'hi' | 'ur' | 'te' | 'mr' | 'ta' | 'ml' | 'bn' | 'gu' | 'pa'
 
@@ -46,82 +35,79 @@ export interface LanguageInfo {
   label: string
   native: string
   group: LanguageGroup
-  wisprCodes: string[]
-  /** true when Wispr Flow lists this exact language */
-  wisprNative: boolean
-  speechLang: string
-  /** true when the browser fallback has a model for this language */
-  browserModel: boolean
+  sttCodes: string[]
+  /** true when the selected language has a direct Whisper language code */
+  sttNative: boolean
   questionLang: QuestionLang
   note?: string
 }
 
 export const LANGUAGES: LanguageInfo[] = [
   // ── Karnataka ───────────────────────────────────────────────
-  { id: 'kn', label: 'Kannada', native: 'ಕನ್ನಡ', group: 'karnataka', wisprCodes: ['kn'], wisprNative: true, speechLang: 'kn-IN', browserModel: true, questionLang: 'kn' },
+  { id: 'kn', label: 'Kannada', native: 'ಕನ್ನಡ', group: 'karnataka', sttCodes: ['kn'], sttNative: true, questionLang: 'kn' },
   {
     id: 'kn-en', label: 'Kannada + English', native: 'ಕನ್ನಡ + English', group: 'karnataka',
-    wisprCodes: ['kn', 'en'], wisprNative: true, speechLang: 'kn-IN', browserModel: true, questionLang: 'kn',
-    note: 'Mixed speech. Wispr Flow picks one language per answer, so very mixed sentences may come out in one script.',
+    sttCodes: ['kn', 'en'], sttNative: true, questionLang: 'kn',
+    note: 'For mixed Kannada and English, Kannada is the primary transcription language hint.',
   },
   {
     id: 'ur', label: 'Urdu / Dakhini', native: 'اردو / دکنی', group: 'karnataka',
-    wisprCodes: ['ur', 'hi'], wisprNative: true, speechLang: 'ur-IN', browserModel: true, questionLang: 'ur',
+    sttCodes: ['ur', 'hi'], sttNative: true, questionLang: 'ur',
     note: 'Dakhini is common in Kalaburagi, Bidar, Vijayapura and Bengaluru.',
   },
   {
     id: 'tcy', label: 'Tulu', native: 'ತುಳು', group: 'karnataka',
-    wisprCodes: ['kn'], wisprNative: false, speechLang: 'kn-IN', browserModel: false, questionLang: 'kn',
-    note: 'Wispr Flow has no Tulu model yet. Transcribing as Kannada.',
+    sttCodes: ['kn'], sttNative: false, questionLang: 'kn',
+    note: 'Tulu uses Kannada as the closest transcription language hint.',
   },
   {
     id: 'kok', label: 'Konkani', native: 'ಕೊಂಕಣಿ', group: 'karnataka',
-    wisprCodes: ['kn', 'mr'], wisprNative: false, speechLang: 'kn-IN', browserModel: false, questionLang: 'kn',
-    note: 'Wispr Flow has no Konkani model yet. Transcribing as Kannada or Marathi, the closest available.',
+    sttCodes: ['kn', 'mr'], sttNative: false, questionLang: 'kn',
+    note: 'Konkani uses Kannada as the primary transcription language hint.',
   },
   {
     id: 'kodava', label: 'Kodava', native: 'ಕೊಡವ ತಕ್ಕ್', group: 'karnataka',
-    wisprCodes: ['kn'], wisprNative: false, speechLang: 'kn-IN', browserModel: false, questionLang: 'kn',
-    note: 'Wispr Flow has no Kodava model yet. Transcribing as Kannada.',
+    sttCodes: ['kn'], sttNative: false, questionLang: 'kn',
+    note: 'Kodava uses Kannada as the closest transcription language hint.',
   },
   {
     id: 'beary', label: 'Beary', native: 'ಬ್ಯಾರಿ', group: 'karnataka',
-    wisprCodes: ['ml', 'kn'], wisprNative: false, speechLang: 'ml-IN', browserModel: false, questionLang: 'kn',
-    note: 'Wispr Flow has no Beary model yet. Transcribing as Malayalam or Kannada, the closest available.',
+    sttCodes: ['ml', 'kn'], sttNative: false, questionLang: 'kn',
+    note: 'Beary uses Malayalam as the primary transcription language hint.',
   },
   {
     id: 'lambani', label: 'Lambani / Banjara', native: 'ಲಂಬಾಣಿ', group: 'karnataka',
-    wisprCodes: ['hi', 'kn'], wisprNative: false, speechLang: 'hi-IN', browserModel: false, questionLang: 'kn',
-    note: 'Wispr Flow has no Lambani model yet. Transcribing as Hindi or Kannada, the closest available.',
+    sttCodes: ['hi', 'kn'], sttNative: false, questionLang: 'kn',
+    note: 'Lambani uses Hindi as the primary transcription language hint.',
   },
 
-  // ── Other Indian languages supported by Wispr Flow ───────────
-  { id: 'en', label: 'English', native: 'English', group: 'india', wisprCodes: ['en'], wisprNative: true, speechLang: 'en-IN', browserModel: true, questionLang: 'en' },
-  { id: 'hi', label: 'Hindi', native: 'हिन्दी', group: 'india', wisprCodes: ['hi'], wisprNative: true, speechLang: 'hi-IN', browserModel: true, questionLang: 'hi' },
+  // ── Other Indian languages supported by Whisper ───────────
+  { id: 'en', label: 'English', native: 'English', group: 'india', sttCodes: ['en'], sttNative: true, questionLang: 'en' },
+  { id: 'hi', label: 'Hindi', native: 'हिन्दी', group: 'india', sttCodes: ['hi'], sttNative: true, questionLang: 'hi' },
   {
     id: 'hinglish', label: 'Hinglish', native: 'Hinglish', group: 'india',
-    wisprCodes: ['hi', 'en'], wisprNative: true, speechLang: 'hi-IN', browserModel: true, questionLang: 'hi',
+    sttCodes: ['hi', 'en'], sttNative: true, questionLang: 'hi',
   },
-  { id: 'bn', label: 'Bengali', native: 'বাংলা', group: 'india', wisprCodes: ['bn'], wisprNative: true, speechLang: 'bn-IN', browserModel: true, questionLang: 'bn' },
-  { id: 'ta', label: 'Tamil', native: 'தமிழ்', group: 'india', wisprCodes: ['ta'], wisprNative: true, speechLang: 'ta-IN', browserModel: true, questionLang: 'ta' },
-  { id: 'te', label: 'Telugu', native: 'తెలుగు', group: 'india', wisprCodes: ['te'], wisprNative: true, speechLang: 'te-IN', browserModel: true, questionLang: 'te' },
-  { id: 'ml', label: 'Malayalam', native: 'മലയാളം', group: 'india', wisprCodes: ['ml'], wisprNative: true, speechLang: 'ml-IN', browserModel: true, questionLang: 'ml' },
-  { id: 'mr', label: 'Marathi', native: 'मराठी', group: 'india', wisprCodes: ['mr'], wisprNative: true, speechLang: 'mr-IN', browserModel: true, questionLang: 'mr' },
-  { id: 'gu', label: 'Gujarati', native: 'ગુજરાતી', group: 'india', wisprCodes: ['gu'], wisprNative: true, speechLang: 'gu-IN', browserModel: true, questionLang: 'gu' },
-  { id: 'pa', label: 'Punjabi', native: 'ਪੰਜਾਬੀ', group: 'india', wisprCodes: ['pa'], wisprNative: true, speechLang: 'pa-IN', browserModel: true, questionLang: 'pa' },
+  { id: 'bn', label: 'Bengali', native: 'বাংলা', group: 'india', sttCodes: ['bn'], sttNative: true, questionLang: 'bn' },
+  { id: 'ta', label: 'Tamil', native: 'தமிழ்', group: 'india', sttCodes: ['ta'], sttNative: true, questionLang: 'ta' },
+  { id: 'te', label: 'Telugu', native: 'తెలుగు', group: 'india', sttCodes: ['te'], sttNative: true, questionLang: 'te' },
+  { id: 'ml', label: 'Malayalam', native: 'മലയാളം', group: 'india', sttCodes: ['ml'], sttNative: true, questionLang: 'ml' },
+  { id: 'mr', label: 'Marathi', native: 'मराठी', group: 'india', sttCodes: ['mr'], sttNative: true, questionLang: 'mr' },
+  { id: 'gu', label: 'Gujarati', native: 'ગુજરાતી', group: 'india', sttCodes: ['gu'], sttNative: true, questionLang: 'gu' },
+  { id: 'pa', label: 'Punjabi', native: 'ਪੰਜਾਬੀ', group: 'india', sttCodes: ['pa'], sttNative: true, questionLang: 'pa' },
   {
     id: 'as', label: 'Assamese', native: 'অসমীয়া', group: 'india',
-    wisprCodes: ['as'], wisprNative: true, speechLang: 'bn-IN', browserModel: false, questionLang: 'hi',
+    sttCodes: ['as'], sttNative: true, questionLang: 'hi',
     note: 'Questions are not translated into Assamese yet, so they are shown in Hindi. Rephrase in Assamese if needed.',
   },
   {
     id: 'sa', label: 'Sanskrit', native: 'संस्कृतम्', group: 'india',
-    wisprCodes: ['sa'], wisprNative: true, speechLang: 'hi-IN', browserModel: false, questionLang: 'hi',
+    sttCodes: ['sa'], sttNative: true, questionLang: 'hi',
     note: 'Questions are shown in Hindi.',
   },
   {
     id: 'sd', label: 'Sindhi', native: 'سنڌي', group: 'india',
-    wisprCodes: ['sd'], wisprNative: true, speechLang: 'hi-IN', browserModel: false, questionLang: 'hi',
+    sttCodes: ['sd'], sttNative: true, questionLang: 'hi',
     note: 'Questions are not translated into Sindhi yet, so they are shown in Hindi. Rephrase in Sindhi if needed.',
   },
 ]
