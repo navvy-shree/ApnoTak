@@ -27,10 +27,10 @@ export default function NewCase() {
     <div className="app-bg min-h-screen">
       <AppHeader />
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <h1 className="font-display text-3xl font-bold text-white">New patient case</h1>
-        <p className="mt-2 text-white/80">The case is anonymous. Only a case ID is used, never a guessed name.</p>
+        <h1 className="font-display text-3xl font-bold text-on-bg">New patient case</h1>
+        <p className="mt-2 text-on-bg/80">The case is anonymous. Only a case ID is used, never a guessed name.</p>
 
-        <form onSubmit={submit} className="mt-8 flex flex-col gap-7 rounded-2xl border border-line bg-white p-6">
+        <form onSubmit={submit} className="mt-8 flex flex-col gap-7 rounded-2xl border border-line bg-surface p-6">
           <div className="flex flex-wrap items-end gap-6">
             <div>
               <span className="text-sm font-semibold text-muted">Case ID</span>

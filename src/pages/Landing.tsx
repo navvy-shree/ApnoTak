@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import CompassMark from '../components/CompassMark'
+import ThemeToggle from '../components/ThemeToggle'
 import { ArrowRight, MicIcon, ShieldIcon } from '../components/Icons'
 import { APP_NAME, APP_TAGLINE, TEAM_NAME } from '../config'
 import { activeInterview, useCases } from '../store/CaseStore'
@@ -44,19 +45,20 @@ export default function Landing() {
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-muted">
           <span
-            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${backend === 'ready' ? 'bg-mint-200 text-ink' : backend === 'checking' ? 'bg-white text-muted' : 'bg-warn-bg text-warn'}`}
+            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${backend === 'ready' ? 'bg-mint-200 text-ink' : backend === 'checking' ? 'bg-surface text-muted' : 'bg-warn-bg text-warn'}`}
             title="Speech-to-text status"
           >
             Wispr Flow: {STATUS_TEXT[backend]}
           </span>
           <span className="hidden sm:inline">Build for Bharat · team {TEAM_NAME}</span>
+          <ThemeToggle />
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl px-4 sm:px-8">
         <section className="grid items-center gap-10 py-8 lg:grid-cols-2 lg:py-14">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3 py-1 text-[13px] font-semibold text-sea">
+            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-[13px] font-semibold text-sea">
               <MicIcon size={14} /> Voice-first · ಕನ್ನಡ + 18 more languages · powered by Wispr Flow
             </p>
             <h1 className="mt-5 font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{APP_NAME}</h1>
@@ -77,7 +79,7 @@ export default function Landing() {
               <button
                 type="button"
                 onClick={openDemo}
-                className="inline-flex h-12 cursor-pointer items-center rounded-xl border border-line bg-white px-6 font-semibold text-ink hover:border-sea"
+                className="inline-flex h-12 cursor-pointer items-center rounded-xl border border-line bg-surface px-6 font-semibold text-ink hover:border-sea"
               >
                 Open demo case
               </button>
@@ -96,7 +98,7 @@ export default function Landing() {
             {CHIPS.map((c) => (
               <span
                 key={c.label}
-                className={`absolute ${c.pos} rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-ink shadow-sm`}
+                className={`absolute ${c.pos} rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold text-ink shadow-sm`}
               >
                 {c.label}
               </span>
@@ -106,7 +108,7 @@ export default function Landing() {
 
         <section className="grid gap-4 pb-12 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s) => (
-            <div key={s.n} className="rounded-2xl border border-line bg-white/85 p-5">
+            <div key={s.n} className="rounded-2xl border border-line bg-surface/85 p-5">
               <span className="font-display text-sm font-bold text-sea">{s.n}</span>
               <h2 className="mt-2 font-display text-lg font-bold">{s.title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.body}</p>
@@ -121,7 +123,7 @@ export default function Landing() {
               {list.map((c) => {
                 const active = activeInterview(c)
                 return (
-                  <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-white p-4">
+                  <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
                     <div>
                       <p className="font-semibold">Case {c.id}</p>
                       <p className="text-[13px] text-muted">

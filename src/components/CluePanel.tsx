@@ -8,7 +8,7 @@ function formatDate(iso: string) {
 
 export function ClueCard({ clue, isNew }: { clue: Clue; isNew?: boolean }) {
   return (
-    <article className="rounded-xl border border-line bg-white px-4 py-3">
+    <article className="rounded-xl border border-line bg-surface px-4 py-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-bold uppercase tracking-wider text-muted">{clue.type}</span>
         <span className="flex gap-1.5">
@@ -31,12 +31,12 @@ export default function CluePanel({ clues, currentInterviewId }: { clues: Clue[]
   return (
     <aside className="flex min-h-0 flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-base font-bold text-white">Clues so far</h2>
-        <span className="text-[13px] text-white/80">{clues.length} clues</span>
+        <h2 className="font-display text-base font-bold text-on-bg">Clues so far</h2>
+        <span className="text-[13px] text-on-bg/80">{clues.length} clues</span>
       </div>
 
       {contradictions.map((c) => (
-        <div key={c.message} role="alert" className="flex gap-2 rounded-xl border border-red-200 bg-danger-bg px-3.5 py-3 text-[13px] leading-snug text-danger">
+        <div key={c.message} role="alert" className="flex gap-2 rounded-xl border border-danger/30 bg-danger-bg px-3.5 py-3 text-[13px] leading-snug text-danger">
           <AlertIcon size={16} className="mt-0.5 shrink-0" />
           <span>
             <b>Contradiction.</b> {c.message}
@@ -46,7 +46,7 @@ export default function CluePanel({ clues, currentInterviewId }: { clues: Clue[]
 
       <div className="flex max-h-[560px] min-h-0 flex-col gap-2.5 overflow-auto">
         {clues.length === 0 && (
-          <p className="rounded-xl border border-dashed border-white/40 bg-white/90 p-4 text-sm text-muted">
+          <p className="rounded-xl border border-dashed border-line bg-surface/90 p-4 text-sm text-muted">
             Nothing saved yet. Confirmed answers will appear here with the patient's exact words.
           </p>
         )}
@@ -55,7 +55,7 @@ export default function CluePanel({ clues, currentInterviewId }: { clues: Clue[]
         ))}
       </div>
 
-      <section className="rounded-xl border border-line bg-white px-4 py-3.5">
+      <section className="rounded-xl border border-line bg-surface px-4 py-3.5">
         <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Possible leads</h3>
         {leads.length === 0 ? (
           <p className="mt-1.5 text-sm text-muted">No reliable lead yet. Keep collecting clues.</p>

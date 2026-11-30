@@ -1,10 +1,16 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow the .dark class on <html> (set by the theme toggle) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Inter", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Naskh Arabic", system-ui, sans-serif;
   --font-display: "Space Grotesk", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Naskh Arabic", system-ui, sans-serif;
 
   --color-ink: #0b2530;
+  --color-surface: #ffffff;
+  /* text placed directly on the page background */
+  --color-on-bg: #0b2530;
   --color-muted: #48606a;
   --color-line: #d5e6dc;
   --color-mint-50: #f3f9f5;
@@ -20,6 +26,32 @@
   --color-danger-bg: #fee4e2;
   --color-danger: #9b1c13;
   --color-live: #c0262d;
+}
+
+/* ── Dark theme: same tokens, dark values ─────────────────────── */
+.dark {
+  color-scheme: dark;
+  --color-ink: #e6eef5;
+  --color-muted: #a3b6c2;
+  --color-line: #2b3d4b;
+  --color-surface: #13212b;
+  --color-on-bg: #f1f5f9;
+  --color-mint-50: #0b151c;
+  --color-mint-100: #173039;
+  --color-mint-200: #1d4337;
+  --color-mint-400: #4fbf85;
+  --color-sea: #2563eb;
+  --color-sea-dark: #1d4ed8;
+  --color-sea-light: #60a5fa;
+  --color-sea-50: #142449;
+  --color-warn-bg: #3a2c0c;
+  --color-warn: #fcd34d;
+  --color-danger-bg: #3b1518;
+  --color-danger: #fca5a5;
+}
+/* Blue text needs a lighter shade to stay readable on dark surfaces */
+.dark .text-sea {
+  color: #93c5fd;
 }
 
 html,
@@ -39,20 +71,26 @@ body {
 /* faint concentric rings behind the landing page */
 .rings-bg {
   background:
-    repeating-radial-gradient(circle at 70% 45%, rgba(29, 78, 216, 0.06) 0 1px, transparent 1px 22px),
+    repeating-radial-gradient(circle at 70% 45%, rgba(96, 165, 250, 0.08) 0 1px, transparent 1px 22px),
     radial-gradient(circle at 70% 45%, var(--color-mint-200), var(--color-mint-50) 60%);
 }
 
 /* Background photo for every page except the landing page.
-   A dark tint keeps white text readable; cards stay white. */
+   A light (or, in dark mode, dark) tint keeps text readable. */
 .app-bg {
-  background-color: #1b1a4a;
+  background-color: #e9ecf8;
   background-image:
-    linear-gradient(180deg, rgba(12, 14, 46, 0.55), rgba(12, 14, 46, 0.7)),
+    linear-gradient(180deg, rgba(243, 246, 252, 0.72), rgba(243, 246, 252, 0.86)),
     url('/bg-lab.jpg');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
+}
+.dark .app-bg {
+  background-color: #1b1a4a;
+  background-image:
+    linear-gradient(180deg, rgba(12, 14, 46, 0.55), rgba(12, 14, 46, 0.72)),
+    url('/bg-lab.jpg');
 }
 /* Fixed backgrounds are unreliable on phones; let it scroll there */
 @media (max-width: 768px) {

@@ -62,6 +62,8 @@ Sending one code forces Wispr into that language; sending several lets it pick o
 
 Staff also pick the patient's **regional accent** when known: Old Mysuru & Bengaluru, North Karnataka, Kalyana-Karnataka, Coastal, Malnad, Kodagu or outside Karnataka. It is saved as an unverified clue, since an accent can itself point towards a region. Karnataka place names are sent to Wispr as dictionary words so they are spelled correctly.
 
+**Light and dark mode.** The sun/moon button in the header switches theme. It starts from the device setting and remembers the choice.
+
 ### Safety rules built into the UI
 
 - Every clue and lead is marked **Unverified**.

@@ -113,9 +113,9 @@ export default function Interview() {
       <div className="app-bg min-h-screen">
         <AppHeader />
         <main className="mx-auto max-w-xl px-6 py-16 text-center">
-          <h1 className="font-display text-2xl font-bold text-white">Case not found</h1>
-          <p className="mt-2 text-white/80">It may have been created in another browser.</p>
-          <Link to="/" className="mt-6 inline-block font-semibold text-white underline">Back to home</Link>
+          <h1 className="font-display text-2xl font-bold text-on-bg">Case not found</h1>
+          <p className="mt-2 text-on-bg/80">It may have been created in another browser.</p>
+          <Link to="/" className="mt-6 inline-block font-semibold text-on-bg underline">Back to home</Link>
         </main>
       </div>
     )
@@ -231,7 +231,7 @@ export default function Interview() {
         </div>
         <span className="rounded-full bg-mint-100 px-2.5 py-1 text-xs font-semibold text-ink">Consent recorded</span>
         {interview && phase !== 'done' && (
-          <button type="button" onClick={finish} className="cursor-pointer rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold hover:border-sea">
+          <button type="button" onClick={finish} className="cursor-pointer rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold hover:border-sea">
             End interview
           </button>
         )}
@@ -240,7 +240,7 @@ export default function Interview() {
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="flex flex-col gap-4">
           {!interview || phase === 'done' ? (
-            <div className="rounded-2xl border border-line bg-white p-7">
+            <div className="rounded-2xl border border-line bg-surface p-7">
               <h1 className="font-display text-2xl font-bold">
                 {phase === 'done' ? 'Interview complete' : 'No interview in progress'}
               </h1>
@@ -253,7 +253,7 @@ export default function Interview() {
                     Start another interview
                   </button>
                 )}
-                <Link to="/" className="inline-flex h-11 items-center rounded-xl border border-line bg-white px-5 font-semibold text-ink no-underline hover:border-sea">
+                <Link to="/" className="inline-flex h-11 items-center rounded-xl border border-line bg-surface px-5 font-semibold text-ink no-underline hover:border-sea">
                   Back to cases
                 </Link>
               </div>
@@ -261,7 +261,7 @@ export default function Interview() {
           ) : (
             <>
               {/* Question */}
-              <div className="rounded-2xl border border-line bg-white px-6 py-5">
+              <div className="rounded-2xl border border-line bg-surface px-6 py-5">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted">
                     {followUp ? 'Follow-up question' : `Question ${stepIndex + 1} of ${INTERVIEW_STEPS.length}`}
@@ -301,7 +301,7 @@ export default function Interview() {
               </div>
 
               {/* Mic */}
-              <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center">
                 <button
                   type="button"
                   onClick={onMic}
@@ -345,7 +345,7 @@ export default function Interview() {
                           disabled={listening || rec.busy || (e === 'wispr' && !wisprAvailable)}
                           onClick={() => setEngine(e)}
                           aria-pressed={engine === e}
-                          className={`cursor-pointer rounded-md px-2.5 py-1.5 disabled:cursor-not-allowed ${engine === e ? 'bg-white text-ink shadow-sm' : 'text-muted'}`}
+                          className={`cursor-pointer rounded-md px-2.5 py-1.5 disabled:cursor-not-allowed ${engine === e ? 'bg-surface text-ink shadow-sm' : 'text-muted'}`}
                         >
                           {e === 'wispr'
                             ? `Wispr Flow${backend === 'ready' ? '' : ` · ${STATUS_TEXT[backend]}`}`
@@ -376,7 +376,7 @@ export default function Interview() {
                         placeholder="Type what the patient said…"
                         className="h-11 min-w-0 flex-1 rounded-lg border border-line px-3 outline-none focus:border-sea focus:ring-2 focus:ring-sea/20"
                       />
-                      <button type="submit" className="h-11 cursor-pointer rounded-lg bg-ink px-4 text-sm font-semibold text-white">Add</button>
+                      <button type="submit" className="h-11 cursor-pointer rounded-lg bg-sea px-4 text-sm font-semibold text-white">Add</button>
                     </form>
                   )}
                 </div>
@@ -385,7 +385,7 @@ export default function Interview() {
               {/* Transcript + confirmation */}
               {phase === 'review' && result && (
                 <>
-                  <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white px-6 py-5">
+                  <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface px-6 py-5">
                     <div className="grid gap-5 sm:grid-cols-2">
                       <div>
                         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Patient said</h3>
@@ -409,7 +409,7 @@ export default function Interview() {
                       {confPct === null ? null : (
                         <>
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-mint-100">
-                            <div className={`h-1.5 ${lowConf ? 'bg-amber-600' : 'bg-sea'}`} style={{ width: `${confPct}%` }} />
+                            <div className={`h-1.5 ${lowConf ? 'bg-warn' : 'bg-sea'}`} style={{ width: `${confPct}%` }} />
                           </div>
                           <span className="text-[13px] font-semibold">{confPct}%</span>
                         </>
@@ -428,7 +428,7 @@ export default function Interview() {
                         I understood <b>{result.understood}</b>. Is that correct?
                       </p>
                       <div className="flex shrink-0 gap-2.5">
-                        <button type="button" onClick={onReject} className="h-11 cursor-pointer rounded-xl border border-line bg-white px-4 font-semibold hover:border-sea">
+                        <button type="button" onClick={onReject} className="h-11 cursor-pointer rounded-xl border border-line bg-surface px-4 font-semibold hover:border-sea">
                           No, ask again
                         </button>
                         <button type="button" onClick={onConfirm} className="h-11 cursor-pointer rounded-xl bg-sea px-4 font-semibold text-white hover:bg-sea-dark">
@@ -437,7 +437,7 @@ export default function Interview() {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white px-6 py-5">
+                    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-6 py-5">
                       <p className="text-[17px]">I couldn’t find a name, place or family member in that answer.</p>
                       <div className="flex flex-wrap gap-2.5">
                         {!followUp && (
@@ -453,7 +453,7 @@ export default function Interview() {
                             Ask a follow-up: “{step.followUp.text[lang]}”
                           </button>
                         )}
-                        <button type="button" onClick={advance} className="h-11 cursor-pointer rounded-xl border border-line bg-white px-4 font-semibold hover:border-sea">
+                        <button type="button" onClick={advance} className="h-11 cursor-pointer rounded-xl border border-line bg-surface px-4 font-semibold hover:border-sea">
                           Next question
                         </button>
                       </div>
