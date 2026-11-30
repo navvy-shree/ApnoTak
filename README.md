@@ -84,39 +84,41 @@ Staff also pick the patient's **regional accent** when known: Old Mysuru & Benga
 
 ## Getting started
 
-Requires Node.js 20+ and Python 3.10+.
-
-**1. Backend (Wispr Flow proxy)**
+### With Docker (recommended)
 
 ```bash
-cd server
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env          # put your Wispr Flow API key in WISPR_API_KEY
-uvicorn main:app --reload --port 8000
+docker compose up --build
 ```
 
-Check it at http://localhost:8000/api/health (`wispr_key_set` should be `true`).
+Open **http://localhost:3000**. That's it: no `.env` file and no keys are needed.
 
-**2. Frontend**
+- Without a Wispr Flow key the app still runs fully. It shows **"Wispr Flow: key not set"** and uses the browser's speech recognition (Chrome) instead. Typing and demo answers always work.
+- To enable Wispr Flow: `cp .env.example .env`, put your key in `WISPR_API_KEY`, then `docker compose up --build` again.
+- The API is also exposed at http://localhost:8000 (`/api/health` shows whether the key is set).
+
+| Service | What it is | Port |
+|---|---|---|
+| `web` | React app built with Vite, served by nginx. nginx forwards `/api` to `api`. | 3000 |
+| `api` | FastAPI proxy for Wispr Flow | 8000 |
+
+### Without Docker (for development)
+
+Requires Node.js 20+ and Python 3.10+.
 
 ```bash
+# terminal 1: backend
+cd server
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+
+# terminal 2: frontend (Vite forwards /api to localhost:8000)
 npm install
-cp .env.example .env          # optional, defaults are fine for local use
 npm run dev
 ```
 
-Open http://localhost:5173 and allow the microphone.
+Open http://localhost:5173. Both read the root `.env` if it exists.
 
-Other scripts:
-
-```bash
-npm run build     # type-check and build to dist/
-npm run preview   # serve the production build
-npm run lint      # oxlint
-```
-
-If the backend isn't running, switch the engine to **Browser speech** on the interview screen (or set `VITE_STT_ENGINE=browser`), or use **Type instead**.
+Other scripts: `npm run build`, `npm run preview`, `npm run lint`.
 
 ### Trying it without a microphone
 
@@ -130,23 +132,18 @@ Try the first two questions: question 1 creates a contradiction with the earlier
 
 ## Environment variables
 
-Frontend (`.env`):
+Every variable is listed with a placeholder in **`.env.example`** (root). All are optional; the defaults below are used when `.env` is missing.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `VITE_STT_ENGINE` | `wispr` | `wispr` records audio and sends it to the backend. `browser` uses the browser's speech recognition. |
-| `VITE_USE_MOCK` | `true` | `true` extracts clues with the built-in offline mock. `false` calls `/api/process-answer`. |
-| `VITE_API_URL` | `http://localhost:8000` | Backend base URL |
+| Variable | Default | Used by | Purpose |
+|---|---|---|---|
+| `WISPR_API_KEY` | *(empty)* | api | Wispr Flow API key. Empty or the placeholder = "key not set". **Server only, never sent to the browser.** |
+| `WISPR_URL` | `https://platform-api.wisprflow.ai/api/v1/dash/api` | api | Wispr Flow endpoint |
+| `ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:5173` | api | Frontend URLs allowed to call the API |
+| `VITE_STT_ENGINE` | `wispr` | web (build time) | `wispr` or `browser`. Falls back to `browser` automatically when the key isn't set. |
+| `VITE_USE_MOCK` | `true` | web (build time) | `true` = offline clue extraction; `false` = call `/api/process-answer` |
+| `VITE_API_URL` | *(empty)* | web (build time) | Backend URL. Empty = same origin (nginx or Vite forwards `/api`). |
 
-Backend (`server/.env`):
-
-| Variable | Purpose |
-|---|---|
-| `WISPR_API_KEY` | Your Wispr Flow API key. **Server only.** |
-| `ALLOWED_ORIGINS` | Frontend URLs allowed to call the server, comma-separated |
-| `WISPR_URL` | Optional override of the Wispr endpoint |
-
-The Wispr key is never sent to the browser. Both `.env` files are git-ignored.
+No real keys are committed. `.env` is git-ignored and excluded from Docker builds.
 
 ## Backend contract
 
@@ -221,6 +218,11 @@ src/
   config.ts                app name and tagline, change them here
 server/
   main.py                  FastAPI proxy for Wispr Flow
+  Dockerfile
+Dockerfile                 frontend image (Vite build → nginx)
+nginx.conf                 serves the app, forwards /api to the api container
+docker-compose.yml
+.env.example               every environment variable, with placeholders
 ```
 
 ## Known limitations
