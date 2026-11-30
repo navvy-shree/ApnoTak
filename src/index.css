@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Noto Sans Tamil", system-ui, sans-serif;
+
+  --color-ink: #0b2530;
+  --color-muted: #48606a;
+  --color-line: #d5e6dc;
+  --color-mint-50: #f3f9f5;
+  --color-mint-100: #e3f3e8;
+  --color-mint-200: #c9ecd5;
+  --color-mint-400: #6fd39a;
+  --color-sea: #1d4ed8;
+  --color-sea-dark: #1e3a8a;
+  --color-sea-light: #93c5fd;
+  --color-sea-50: #eaf1ff;
+  --color-warn-bg: #fef3c7;
+  --color-warn: #92400e;
+  --color-danger-bg: #fee4e2;
+  --color-danger: #9b1c13;
+  --color-live: #c0262d;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-mint-50);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* faint concentric rings behind the landing page */
+.rings-bg {
+  background:
+    repeating-radial-gradient(circle at 70% 45%, rgba(29, 78, 216, 0.06) 0 1px, transparent 1px 22px),
+    radial-gradient(circle at 70% 45%, var(--color-mint-200), var(--color-mint-50) 60%);
+}
+
+@keyframes compass-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes needle-sway {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes mic-ring {
+  0% { box-shadow: 0 0 0 0 rgba(192, 38, 45, 0.35); }
+  100% { box-shadow: 0 0 0 24px rgba(192, 38, 45, 0); }
+}
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+.compass-ring-spin {
+  transform-origin: 200px 200px;
+  animation: compass-spin 90s linear infinite;
+}
+.compass-needle {
+  transform-origin: 200px 200px;
+  animation: needle-sway 6s ease-in-out infinite;
+}
+.mic-live {
+  animation: mic-ring 1.2s ease-out infinite;
+}
+.wave span {
+  display: block;
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--color-live);
+  animation: wave 0.9s ease-in-out infinite;
+}
+.wave span:nth-child(2) { animation-delay: 0.15s; }
+.wave span:nth-child(3) { animation-delay: 0.3s; }
+.wave span:nth-child(4) { animation-delay: 0.45s; }
+.wave span:nth-child(5) { animation-delay: 0.6s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .compass-ring-spin,
+  .compass-needle,
+  .mic-live,
+  .wave span {
+    animation: none;
+  }
+}
