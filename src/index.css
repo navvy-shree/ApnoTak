@@ -9,8 +9,6 @@
 
   --color-ink: #0b2530;
   --color-surface: #ffffff;
-  /* compass dial lines and numbers */
-  --color-dial: #1d4ed8;
   /* text placed directly on the page background */
   --color-on-bg: #0b2530;
   --color-muted: #48606a;
@@ -37,7 +35,6 @@
   --color-muted: #a3b6c2;
   --color-line: #2b3d4b;
   --color-surface: #13212b;
-  --color-dial: #60a5fa;
   --color-on-bg: #f1f5f9;
   --color-mint-50: #0b151c;
   --color-mint-100: #173039;
@@ -71,7 +68,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Landing page: light-leak photo, tinted per theme, with faint compass rings on top */
+/* Landing page: light-leak photo, tinted per theme, with faint rings on top */
 .rings-bg {
   background-color: #eef3f6;
   background-image:
@@ -115,12 +112,8 @@ body {
   .app-bg { background-attachment: scroll; }
 }
 
-@keyframes compass-spin {
+@keyframes orb-spin {
   to { transform: rotate(360deg); }
-}
-@keyframes needle-sway {
-  0%, 100% { transform: rotate(-14deg); }
-  50% { transform: rotate(10deg); }
 }
 @keyframes mic-ring {
   0% { box-shadow: 0 0 0 0 rgba(192, 38, 45, 0.35); }
@@ -131,13 +124,14 @@ body {
   50% { transform: scaleY(1); }
 }
 
-.compass-ring-spin {
-  transform-origin: 200px 200px;
-  animation: compass-spin 90s linear infinite;
+.orb-spin {
+  animation: orb-spin 60s linear infinite;
 }
-.compass-needle {
-  transform-origin: 200px 200px;
-  animation: needle-sway 6s ease-in-out infinite;
+.orb-glow {
+  box-shadow: 0 0 60px 6px rgba(147, 197, 253, 0.25);
+}
+.dark .orb-glow {
+  box-shadow: 0 0 80px 10px rgba(147, 197, 253, 0.18);
 }
 .mic-live {
   animation: mic-ring 1.2s ease-out infinite;
@@ -156,8 +150,7 @@ body {
 .wave span:nth-child(5) { animation-delay: 0.6s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .compass-ring-spin,
-  .compass-needle,
+  .orb-spin,
   .mic-live,
   .wave span {
     animation: none;

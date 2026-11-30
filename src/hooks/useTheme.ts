@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark'
-const KEY = 'pehchaan.theme'
+const KEY = 'apnotak.theme'
 
 function initialTheme(): Theme {
   if (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) return 'dark'

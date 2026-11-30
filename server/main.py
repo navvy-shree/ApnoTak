@@ -1,5 +1,5 @@
 """
-Pehchaan backend: Wispr Flow speech-to-text proxy.
+ApnoTak backend: Wispr Flow speech-to-text proxy.
 
 The browser records audio, converts it to 16 kHz WAV and sends it here.
 This server adds the secret Wispr Flow API key and forwards it to Wispr,
@@ -47,7 +47,7 @@ ALLOWED_ORIGINS = [
 # 25 MB limit from Wispr, base64 adds ~33%
 MAX_AUDIO_B64_CHARS = 25 * 1024 * 1024 * 4 // 3
 
-app = FastAPI(title="Pehchaan API")
+app = FastAPI(title="ApnoTak API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -88,7 +88,7 @@ async def transcribe(req: TranscribeRequest):
     body = {
         "audio": req.audio,
         "context": {
-            "app": {"name": "Pehchaan", "type": "other"},
+            "app": {"name": "ApnoTak", "type": "other"},
             "dictionary_context": req.dictionary[:200],
         },
     }

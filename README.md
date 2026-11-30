@@ -1,8 +1,8 @@
-# Pehchaan
+# ApnoTak
 
 > Turning a patient's scattered memories into leads home.
 
-**Pehchaan** (working name) is a voice-first web app that helps hospital social workers and nurses collect and connect identity clues from **unidentified patients**. Patients answer simple questions by speaking in **Kannada, the other languages of Karnataka, or any Indian language supported by [Wispr Flow](https://wisprflow.ai)**, in their own regional accent. Speech-to-text runs on the **Wispr Flow API**. The app transcribes and translates each answer, pulls out names, places, landmarks and family members, links clues across interviews, flags contradictions and suggests **unverified** leads for staff to check.
+**ApnoTak** ("to our own people") is a voice-first web app that helps hospital social workers and nurses collect and connect identity clues from **unidentified patients**. Patients answer simple questions by speaking in **Kannada, the other languages of Karnataka, or any Indian language supported by [Wispr Flow](https://wisprflow.ai)**, in their own regional accent. Speech-to-text runs on the **Wispr Flow API**. The app transcribes and translates each answer, pulls out names, places, landmarks and family members, links clues across interviews, flags contradictions and suggests **unverified** leads for staff to check.
 
 Built by team **tech aviv** for the Scaler × Flow **Build for Bharat** voice-first challenge (Healthcare access).
 
@@ -206,7 +206,7 @@ Response:
 ```
 src/
   api/client.ts            all backend calls (mock switch lives here)
-  components/              CompassMark, AppHeader, CluePanel, Icons
+  components/              OrbMark (logo), AppHeader, CluePanel, ThemeToggle, Icons
   hooks/
     useWisprRecorder       mic → 16 kHz WAV → Wispr Flow (via backend)
     useSpeechRecognition   browser speech fallback

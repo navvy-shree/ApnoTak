@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { CaseLanguage, Clue, DraftClue, Interview, PatientCase } from '../types'
 import { getLanguage, getRegion, type RegionId } from '../lib/languages'
 
-const STORAGE_KEY = 'pehchaan.cases.v2'
+const STORAGE_KEY = 'apnotak.cases.v2'
 
 const uid = () => Math.random().toString(36).slice(2, 10)
 const now = () => new Date().toISOString()

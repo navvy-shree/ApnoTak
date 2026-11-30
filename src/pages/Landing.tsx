@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import CompassMark from '../components/CompassMark'
+import OrbMark from '../components/OrbMark'
 import ThemeToggle from '../components/ThemeToggle'
 import { ArrowRight, MicIcon, ShieldIcon } from '../components/Icons'
 import { APP_NAME, APP_TAGLINE, TEAM_NAME } from '../config'
@@ -40,7 +40,7 @@ export default function Landing() {
     <div className="rings-bg min-h-screen">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-8">
         <div className="flex items-center gap-2">
-          <CompassMark size={36} animated={false} />
+          <OrbMark size={36} />
           <span className="font-display text-lg font-bold">{APP_NAME}</span>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-muted">
@@ -93,7 +93,7 @@ export default function Landing() {
 
           <div className="relative mx-auto aspect-square w-full max-w-[520px]">
             <div className="absolute inset-10">
-              <CompassMark size={440} className="h-full w-full" />
+              <OrbMark size={440} animated className="h-full w-full" />
             </div>
             {CHIPS.map((c) => (
               <span
