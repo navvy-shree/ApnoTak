@@ -9,6 +9,8 @@
 
   --color-ink: #0b2530;
   --color-surface: #ffffff;
+  /* compass dial lines and numbers */
+  --color-dial: #1d4ed8;
   /* text placed directly on the page background */
   --color-on-bg: #0b2530;
   --color-muted: #48606a;
@@ -35,6 +37,7 @@
   --color-muted: #a3b6c2;
   --color-line: #2b3d4b;
   --color-surface: #13212b;
+  --color-dial: #60a5fa;
   --color-on-bg: #f1f5f9;
   --color-mint-50: #0b151c;
   --color-mint-100: #173039;
@@ -68,11 +71,26 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* faint concentric rings behind the landing page */
+/* Landing page: light-leak photo, tinted per theme, with faint compass rings on top */
 .rings-bg {
-  background:
-    repeating-radial-gradient(circle at 70% 45%, rgba(96, 165, 250, 0.08) 0 1px, transparent 1px 22px),
-    radial-gradient(circle at 70% 45%, var(--color-mint-200), var(--color-mint-50) 60%);
+  background-color: #eef3f6;
+  background-image:
+    repeating-radial-gradient(circle at 70% 45%, rgba(29, 78, 216, 0.06) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, rgba(243, 249, 245, 0.8), rgba(243, 249, 245, 0.9)),
+    url('/bg-landing.jpg');
+  background-size: auto, auto, cover;
+  background-position: center, center, center;
+  background-attachment: scroll, fixed, fixed;
+}
+.dark .rings-bg {
+  background-color: #0b1218;
+  background-image:
+    repeating-radial-gradient(circle at 70% 45%, rgba(96, 165, 250, 0.07) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, rgba(8, 14, 20, 0.45), rgba(8, 14, 20, 0.7)),
+    url('/bg-landing.jpg');
+}
+@media (max-width: 768px) {
+  .rings-bg { background-attachment: scroll; }
 }
 
 /* Background photo for every page except the landing page.

@@ -47,8 +47,8 @@ export default function CompassMark({ size = 360, animated = true, className }: 
       </defs>
 
       <circle cx={C} cy={C} r={196} fill="url(#cm-glow)" />
-      <circle cx={C} cy={C} r={188} fill="none" stroke="var(--color-sea-light)" strokeOpacity="0.35" strokeWidth="1.5" />
-      <circle cx={C} cy={C} r={172} fill="none" stroke="var(--color-sea-light)" strokeOpacity="0.55" strokeWidth="2" />
+      <circle cx={C} cy={C} r={188} fill="none" stroke="var(--color-dial)" strokeOpacity="0.35" strokeWidth="1.5" />
+      <circle cx={C} cy={C} r={172} fill="none" stroke="var(--color-dial)" strokeOpacity="0.55" strokeWidth="2" />
 
       {/* rotating dial: ticks and degree numbers */}
       <g className={animated ? 'compass-ring-spin' : undefined}>
@@ -63,7 +63,7 @@ export default function CompassMark({ size = 360, animated = true, className }: 
               y1={a.y}
               x2={b.x}
               y2={b.y}
-              stroke="var(--color-sea-light)"
+              stroke="var(--color-dial)"
               strokeOpacity={long ? 0.75 : 0.4}
               strokeWidth={long ? 2 : 1}
             />
@@ -80,7 +80,7 @@ export default function CompassMark({ size = 360, animated = true, className }: 
               dominantBaseline="central"
               fontSize="12"
               fontFamily="Space Grotesk, sans-serif"
-              fill="var(--color-sea-light)"
+              fill="var(--color-dial)"
               fillOpacity="0.6"
               transform={`rotate(${d} ${p.x} ${p.y})`}
             >
@@ -88,7 +88,7 @@ export default function CompassMark({ size = 360, animated = true, className }: 
             </text>
           )
         })}
-        <circle cx={C} cy={C} r={122} fill="none" stroke="var(--color-sea-light)" strokeOpacity="0.35" strokeDasharray="2 6" />
+        <circle cx={C} cy={C} r={122} fill="none" stroke="var(--color-dial)" strokeOpacity="0.35" strokeDasharray="2 6" />
       </g>
 
       {/* cardinal letters, fixed */}
