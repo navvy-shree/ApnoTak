@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import { ShieldIcon } from '../components/Icons'
-import { getLanguage, LANGUAGES, REGIONS, type LanguageId, type RegionId } from '../lib/languages'
+import { getLanguage, LANGUAGE_GROUPS, LANGUAGES, REGIONS, type LanguageId, type RegionId } from '../lib/languages'
 import { newCaseId, useCases } from '../store/CaseStore'
 
 export default function NewCase() {
@@ -48,29 +48,38 @@ export default function NewCase() {
           </div>
 
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold">Language the patient speaks</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-              {LANGUAGES.map((l) => (
-                <label
-                  key={l.id}
-                  className={`cursor-pointer rounded-xl border p-3 ${language === l.id ? 'border-sea bg-sea-50' : 'border-line hover:border-sea/50'}`}
-                >
-                  <input
-                    type="radio"
-                    name="lang"
-                    value={l.id}
-                    checked={language === l.id}
-                    onChange={() => setLanguage(l.id)}
-                    className="sr-only"
-                  />
-                  <span className="block text-[15px] font-semibold">{l.native}</span>
-                  {l.label !== l.native && <span className="text-xs text-muted">{l.label}</span>}
-                </label>
-              ))}
-            </div>
-            {lang.note && (
-              <p className={`mt-2 text-sm ${lang.browserModel ? 'text-muted' : 'text-warn'}`}>{lang.note}</p>
-            )}
+            <legend className="mb-1 text-sm font-semibold">Language the patient speaks</legend>
+            <p className="mb-3 text-xs text-muted">Speech is transcribed with Wispr Flow.</p>
+            {LANGUAGE_GROUPS.map((g) => (
+              <div key={g.id} className="mb-4">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">{g.label}</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                  {LANGUAGES.filter((l) => l.group === g.id).map((l) => (
+                    <label
+                      key={l.id}
+                      className={`cursor-pointer rounded-xl border p-3 ${language === l.id ? 'border-sea bg-sea-50' : 'border-line hover:border-sea/50'}`}
+                    >
+                      <input
+                        type="radio"
+                        name="lang"
+                        value={l.id}
+                        checked={language === l.id}
+                        onChange={() => setLanguage(l.id)}
+                        className="sr-only"
+                      />
+                      <span className="block text-[15px] font-semibold">{l.native}</span>
+                      {l.label !== l.native && <span className="text-xs text-muted">{l.label}</span>}
+                      {!l.wisprNative && (
+                        <span className="mt-1.5 block w-fit rounded bg-warn-bg px-1.5 py-0.5 text-[10px] font-semibold text-warn">
+                          closest model
+                        </span>
+                      )}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {lang.note && <p className={`text-sm ${lang.wisprNative ? 'text-muted' : 'text-warn'}`}>{lang.note}</p>}
           </fieldset>
 
           <fieldset>

@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import CluePanel from '../components/CluePanel'
 import { AlertIcon, KeyboardIcon, MicIcon, SpeakerIcon, StopIcon } from '../components/Icons'
-import { processAnswer, USE_MOCK } from '../api/client'
+import { DEFAULT_STT_ENGINE, processAnswer, USE_MOCK, type SttEngine } from '../api/client'
+import { useWisprRecorder } from '../hooks/useWisprRecorder'
+import { GAZETTEER, NAME_SPELLINGS } from '../mock/gazetteer'
 import { useSpeak } from '../hooks/useSpeak'
 import { useSpeechRecognition, type FinalSpeech } from '../hooks/useSpeechRecognition'
 import { INTERVIEW_STEPS } from '../mock/questions'
@@ -14,6 +16,14 @@ import type { ProcessResult } from '../types'
 type Phase = 'ready' | 'processing' | 'review' | 'done'
 
 const LOW_CONFIDENCE = 0.6
+
+function langName(code: string) {
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code
+  } catch {
+    return code
+  }
+}
 
 export default function Interview() {
   const { caseId = '' } = useParams()
@@ -35,6 +45,19 @@ export default function Interview() {
   const tts = useSpeak()
   const ttsLang = QUESTION_LANG_SPEECH[lang]
   const recLang = lang === 'en' ? 'en-IN' : langInfo.speechLang
+  const [engine, setEngine] = useState<SttEngine>(DEFAULT_STT_ENGINE)
+  const [speechMeta, setSpeechMeta] = useState<{ quiet: boolean; detected?: string; engine: SttEngine | 'typed' } | null>(null)
+  const wisprCodes = useMemo(() => (lang === 'en' ? ['en'] : langInfo.wisprCodes), [lang, langInfo])
+  // Place names and other uncommon words, so Wispr Flow spells them correctly
+  const dictionary = useMemo(
+    () => [
+      ...new Set([
+        ...GAZETTEER.filter((g) => g.type === 'Place').flatMap((g) => [g.value, ...g.aliases.filter((a) => /[\u0900-\u0DFF\u0600-\u06FF]/.test(a))]),
+        ...Object.values(NAME_SPELLINGS),
+      ]),
+    ],
+    [],
+  )
 
   const step = INTERVIEW_STEPS[Math.min(stepIndex, INTERVIEW_STEPS.length - 1)]
   const question = followUp ? step.followUp : step.question
@@ -49,6 +72,7 @@ export default function Interview() {
       const interview = activeInterview(patientCase)
       setPhase('processing')
       setNote(null)
+      setSpeechMeta({ quiet: !!speech.quiet, detected: speech.detectedLanguage, engine: speech.engine ?? 'typed' })
       try {
         const r = await processAnswer({
           caseId: patientCase.id,
@@ -69,7 +93,9 @@ export default function Interview() {
     [patientCase, question.id],
   )
 
-  const rec = useSpeechRecognition(recLang, handleFinal)
+  const browserRec = useSpeechRecognition(recLang, handleFinal)
+  const wisprRec = useWisprRecorder(wisprCodes, dictionary, handleFinal)
+  const rec = engine === 'wispr' ? wisprRec : browserRec
 
   // Read each new question aloud (browsers may block this until the first tap).
   useEffect(() => {
@@ -93,7 +119,7 @@ export default function Interview() {
   const interview = activeInterview(patientCase)
   const listening = rec.listening
   const conf = result?.confidence ?? null
-  const lowConf = conf !== null && conf < LOW_CONFIDENCE
+  const lowConf = (conf !== null && conf < LOW_CONFIDENCE) || !!speechMeta?.quiet
   const confPct = conf === null ? null : Math.round(conf * 100)
 
   const resetTurn = () => {
@@ -118,6 +144,7 @@ export default function Interview() {
       rec.stop()
       return
     }
+    if (rec.busy) return
     tts.cancel()
     setNote(null)
     setResult(null)
@@ -146,7 +173,8 @@ export default function Interview() {
   }
 
   const finish = () => {
-    rec.stop()
+    browserRec.stop()
+    wisprRec.stop()
     tts.cancel()
     endInterview(patientCase.id)
     setPhase('done')
@@ -160,9 +188,14 @@ export default function Interview() {
     resetTurn()
   }
 
+  const mmss = `${Math.floor(rec.elapsed / 60)}:${String(rec.elapsed % 60).padStart(2, '0')}`
   const micLabel = listening
-    ? 'Listening… tap to stop'
-    : phase === 'processing'
+    ? engine === 'wispr'
+      ? `Recording ${mmss} · tap to stop`
+      : 'Listening… tap to stop'
+    : rec.busy
+      ? 'Transcribing with Wispr Flow…'
+      : phase === 'processing'
       ? 'Finding clues…'
       : phase === 'review'
         ? 'Answer captured'
@@ -254,9 +287,10 @@ export default function Interview() {
                     No {QUESTION_LANG_NAME[lang]} voice is installed on this device, so read-aloud may use another voice.
                   </p>
                 )}
-                {!langInfo.browserModel && lang !== 'en' && (
-                  <p className="mt-2 rounded-lg bg-warn-bg px-3 py-2 text-xs text-warn">
-                    {langInfo.note} Ask in Kannada if the patient understands it, or use “Type instead”.
+                {langInfo.note && lang !== 'en' && (
+                  <p className={`mt-2 rounded-lg px-3 py-2 text-xs ${langInfo.wisprNative ? 'bg-mint-50 text-muted' : 'bg-warn-bg text-warn'}`}>
+                    {langInfo.note}
+                    {!langInfo.wisprNative && ' Ask in Kannada if the patient understands it, or use “Type instead”.'}
                   </p>
                 )}
               </div>
@@ -266,7 +300,7 @@ export default function Interview() {
                 <button
                   type="button"
                   onClick={onMic}
-                  disabled={!rec.supported || phase === 'processing'}
+                  disabled={!rec.supported || phase === 'processing' || rec.busy}
                   aria-label={listening ? 'Stop listening' : 'Start listening'}
                   className={`flex h-[88px] w-[88px] shrink-0 cursor-pointer items-center justify-center rounded-full text-white disabled:cursor-not-allowed disabled:opacity-40 ${listening ? 'mic-live bg-live' : 'bg-sea hover:bg-sea-dark'}`}
                 >
@@ -282,7 +316,8 @@ export default function Interview() {
                   {listening && rec.interim && <p className="text-base text-ink">{rec.interim}</p>}
                   {!listening && phase === 'ready' && !note && !rec.error && (
                     <p className="text-sm text-muted">
-                      Listening for {lang === 'en' ? 'English' : langInfo.label}. Mixed speech and regional accents are fine.
+                      Listening for {lang === 'en' ? 'English' : langInfo.label}
+                      {engine === 'wispr' ? ' with Wispr Flow' : ' with browser speech'}. Mixed speech and regional accents are fine.
                     </p>
                   )}
                   {note && <p className="text-sm font-semibold text-sea">{note}</p>}
@@ -290,16 +325,34 @@ export default function Interview() {
                     <p className="flex items-center gap-1.5 text-sm font-semibold text-danger"><AlertIcon size={16} /> {rec.error}</p>
                   )}
                   {!rec.supported && (
-                    <p className="text-sm text-warn">Voice input isn’t available in this browser. Use Chrome, or type the answer below.</p>
+                    <p className="text-sm text-warn">
+                      {engine === 'wispr'
+                        ? 'This browser can’t record audio. Try Chrome or Edge, or type the answer below.'
+                        : 'Browser speech isn’t available here. Switch to Wispr Flow, use Chrome, or type the answer below.'}
+                    </p>
                   )}
-                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <div role="group" aria-label="Speech engine" className="flex rounded-lg bg-mint-100 p-0.5 text-xs font-semibold">
+                      {(['wispr', 'browser'] as const).map((e) => (
+                        <button
+                          key={e}
+                          type="button"
+                          disabled={listening || rec.busy}
+                          onClick={() => setEngine(e)}
+                          aria-pressed={engine === e}
+                          className={`cursor-pointer rounded-md px-2.5 py-1.5 ${engine === e ? 'bg-white text-ink shadow-sm' : 'text-muted'}`}
+                        >
+                          {e === 'wispr' ? 'Wispr Flow' : 'Browser speech'}
+                        </button>
+                      ))}
+                    </div>
                     <button type="button" onClick={() => setShowTyped(!showTyped)} className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-sea">
                       <KeyboardIcon size={16} /> {showTyped ? 'Hide typing' : 'Type instead'}
                     </button>
                     {USE_MOCK && phase === 'ready' && !listening && (
                       <button
                         type="button"
-                        onClick={() => handleFinal(step.sample)}
+                        onClick={() => handleFinal({ ...step.sample })}
                         className="cursor-pointer text-sm font-semibold text-muted underline decoration-dotted underline-offset-4"
                       >
                         Use sample answer (demo)
@@ -338,11 +391,15 @@ export default function Interview() {
                         <p className="mt-1.5 text-lg leading-relaxed">{result.translation}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-[13px] text-muted">Speech confidence</span>
-                      {confPct === null ? (
-                        <span className="text-[13px] text-muted">not reported</span>
-                      ) : (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-[13px] text-muted">
+                        {speechMeta?.engine === 'wispr'
+                          ? `Transcribed by Wispr Flow${speechMeta.detected ? ` · detected: ${langName(speechMeta.detected)}` : ''}`
+                          : speechMeta?.engine === 'browser'
+                            ? 'Browser speech · confidence'
+                            : 'Typed or sample answer'}
+                      </span>
+                      {confPct === null ? null : (
                         <>
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-mint-100">
                             <div className={`h-1.5 ${lowConf ? 'bg-amber-600' : 'bg-sea'}`} style={{ width: `${confPct}%` }} />

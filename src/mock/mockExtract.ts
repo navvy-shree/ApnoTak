@@ -1,8 +1,8 @@
 import type { CaseLanguage, DraftClue, ProcessResult } from '../types'
 import { GAZETTEER, NAME_SPELLINGS, PHRASE_TRANSLATIONS, WORD_TRANSLATIONS } from './gazetteer'
 
-// Any character outside Latin script means an Indian-language script
-const INDIC = /[^\u0000-ɏ…]/
+// Indian scripts (Devanagari … Malayalam) and Arabic script (Urdu, Sindhi)
+const INDIC = /[\u0900-\u0DFF\u0600-\u06FF]/
 
 function normalise(text: string) {
   return text.replace(/\.\.\./g, '…').replace(/\s+/g, ' ').trim()

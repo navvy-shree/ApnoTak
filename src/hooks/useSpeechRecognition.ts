@@ -36,8 +36,14 @@ const ERRORS: Record<string, string> = {
 
 export interface FinalSpeech {
   text: string
-  /** 0–1, or null when the browser does not report it */
+  /** 0–1, or null when the engine does not report it */
   confidence: number | null
+  /** true when the recording was very quiet (Wispr path) */
+  quiet?: boolean
+  /** language code reported by Wispr Flow, e.g. "kn" */
+  detectedLanguage?: string
+  /** which engine produced it */
+  engine?: 'wispr' | 'browser'
 }
 
 export function useSpeechRecognition(lang: string, onFinal: (r: FinalSpeech) => void) {
@@ -90,7 +96,7 @@ export function useSpeechRecognition(lang: string, onFinal: (r: FinalSpeech) => 
     rec.onend = () => {
       setListening(false)
       const result = finalRef.current
-      if (result && result.text) onFinalRef.current(result)
+      if (result && result.text) onFinalRef.current({ ...result, engine: 'browser' })
     }
 
     recRef.current = rec
@@ -100,5 +106,5 @@ export function useSpeechRecognition(lang: string, onFinal: (r: FinalSpeech) => 
 
   const stop = useCallback(() => recRef.current?.stop(), [])
 
-  return { supported, listening, interim, error, start, stop }
+  return { supported, listening, busy: false, elapsed: 0, interim, error, start, stop }
 }
