@@ -8,10 +8,10 @@ import { useSpeak } from '../hooks/useSpeak'
 import { useSpeechRecognition, type FinalSpeech } from '../hooks/useSpeechRecognition'
 import { INTERVIEW_STEPS } from '../mock/questions'
 import { activeInterview, useCases } from '../store/CaseStore'
+import { getLanguage, getRegion, isRtl, QUESTION_LANG_LABEL, QUESTION_LANG_NAME, QUESTION_LANG_SPEECH, type QuestionLang } from '../lib/languages'
 import type { ProcessResult } from '../types'
 
 type Phase = 'ready' | 'processing' | 'review' | 'done'
-type UiLang = 'ta' | 'en'
 
 const LOW_CONFIDENCE = 0.6
 
@@ -20,7 +20,9 @@ export default function Interview() {
   const { cases, saveClues, endInterview, startInterview } = useCases()
   const patientCase = cases[caseId]
 
-  const [lang, setLang] = useState<UiLang>(patientCase?.language === 'en' ? 'en' : 'ta')
+  const langInfo = getLanguage(patientCase?.language ?? 'kn')
+  const patientQL = langInfo.questionLang
+  const [lang, setLang] = useState<QuestionLang>(patientQL)
   const [stepIndex, setStepIndex] = useState(0)
   const [followUp, setFollowUp] = useState(false)
   const [phase, setPhase] = useState<Phase>('ready')
@@ -31,12 +33,15 @@ export default function Interview() {
   const [autoRead, setAutoRead] = useState(true)
 
   const tts = useSpeak()
-  const ttsLang = lang === 'ta' ? 'ta-IN' : 'en-IN'
+  const ttsLang = QUESTION_LANG_SPEECH[lang]
+  const recLang = lang === 'en' ? 'en-IN' : langInfo.speechLang
 
   const step = INTERVIEW_STEPS[Math.min(stepIndex, INTERVIEW_STEPS.length - 1)]
   const question = followUp ? step.followUp : step.question
-  const primary = lang === 'ta' ? question.ta : question.en
-  const secondary = lang === 'ta' ? question.en : question.ta
+  const primary = question.text[lang]
+  const secondaryLang: QuestionLang | null = lang === 'en' ? (patientQL === 'en' ? null : patientQL) : 'en'
+  const secondary = secondaryLang ? question.text[secondaryLang] : null
+  const langOptions = [...new Set<QuestionLang>([patientQL, 'en'])]
 
   const handleFinal = useCallback(
     async (speech: FinalSpeech) => {
@@ -51,6 +56,7 @@ export default function Interview() {
           questionId: question.id,
           text: speech.text,
           language: patientCase.language,
+          region: patientCase.region,
           confidence: speech.confidence,
         })
         setResult(r)
@@ -63,7 +69,7 @@ export default function Interview() {
     [patientCase, question.id],
   )
 
-  const rec = useSpeechRecognition(ttsLang, handleFinal)
+  const rec = useSpeechRecognition(recLang, handleFinal)
 
   // Read each new question aloud (browsers may block this until the first tap).
   useEffect(() => {
@@ -169,9 +175,11 @@ export default function Interview() {
           Case <b className="text-ink">{patientCase.id}</b>
           {interview ? ` · Interview ${interview.number}` : ''}
           {patientCase.ward ? ` · ${patientCase.ward}` : ''}
+          {` · ${langInfo.label}`}
+          {patientCase.region !== 'unknown' ? `, ${getRegion(patientCase.region).label}` : ''}
         </span>
         <div role="group" aria-label="Question language" className="flex rounded-full bg-mint-100 p-1">
-          {(['ta', 'en'] as const).map((l) => (
+          {langOptions.map((l) => (
             <button
               key={l}
               type="button"
@@ -179,7 +187,7 @@ export default function Interview() {
               aria-pressed={lang === l}
               className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${lang === l ? 'bg-sea text-white' : 'text-muted'}`}
             >
-              {l === 'ta' ? 'தமிழ்' : 'English'}
+              {QUESTION_LANG_LABEL[l]}
             </button>
           ))}
         </div>
@@ -237,10 +245,19 @@ export default function Interview() {
                     )}
                   </div>
                 </div>
-                <p className="mt-2 text-2xl font-semibold leading-snug sm:text-[26px]">{primary}</p>
-                <p className="mt-1.5 text-[15px] text-muted">{secondary}</p>
-                {tts.supported && lang === 'ta' && !tts.hasVoiceFor('ta-IN') && (
-                  <p className="mt-2 text-xs text-warn">No Tamil voice is installed on this device, so read-aloud may use another voice.</p>
+                <p dir={isRtl(lang) ? 'rtl' : 'ltr'} className="mt-2 text-2xl font-semibold leading-snug sm:text-[26px]">{primary}</p>
+                {secondary && secondaryLang && (
+                  <p dir={isRtl(secondaryLang) ? 'rtl' : 'ltr'} className="mt-1.5 text-[15px] text-muted">{secondary}</p>
+                )}
+                {tts.supported && lang !== 'en' && !tts.hasVoiceFor(ttsLang) && (
+                  <p className="mt-2 text-xs text-warn">
+                    No {QUESTION_LANG_NAME[lang]} voice is installed on this device, so read-aloud may use another voice.
+                  </p>
+                )}
+                {!langInfo.browserModel && lang !== 'en' && (
+                  <p className="mt-2 rounded-lg bg-warn-bg px-3 py-2 text-xs text-warn">
+                    {langInfo.note} Ask in Kannada if the patient understands it, or use “Type instead”.
+                  </p>
                 )}
               </div>
 
@@ -264,7 +281,9 @@ export default function Interview() {
                   )}
                   {listening && rec.interim && <p className="text-base text-ink">{rec.interim}</p>}
                   {!listening && phase === 'ready' && !note && !rec.error && (
-                    <p className="text-sm text-muted">The patient can answer in Tamil, English or a mix of both.</p>
+                    <p className="text-sm text-muted">
+                      Listening for {lang === 'en' ? 'English' : langInfo.label}. Mixed speech and regional accents are fine.
+                    </p>
                   )}
                   {note && <p className="text-sm font-semibold text-sea">{note}</p>}
                   {rec.error && !listening && (
@@ -367,7 +386,7 @@ export default function Interview() {
                             }}
                             className="h-11 cursor-pointer rounded-xl bg-sea px-4 font-semibold text-white hover:bg-sea-dark"
                           >
-                            Ask a follow-up: “{lang === 'ta' ? step.followUp.ta : step.followUp.en}”
+                            Ask a follow-up: “{step.followUp.text[lang]}”
                           </button>
                         )}
                         <button type="button" onClick={advance} className="h-11 cursor-pointer rounded-xl border border-line bg-white px-4 font-semibold hover:border-sea">

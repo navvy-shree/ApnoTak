@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", "Noto Sans Tamil", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-sans: "Inter", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Naskh Arabic", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Naskh Arabic", system-ui, sans-serif;
 
   --color-ink: #0b2530;
   --color-muted: #48606a;

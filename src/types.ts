@@ -1,4 +1,6 @@
-export type CaseLanguage = 'ta' | 'en' | 'mixed'
+import type { LanguageId, QuestionLang, RegionId } from './lib/languages'
+
+export type CaseLanguage = LanguageId
 
 export type ClueType = 'Name' | 'Place' | 'Landmark' | 'Family' | 'Work' | 'Language'
 
@@ -30,6 +32,8 @@ export interface PatientCase {
   createdAt: string
   language: CaseLanguage
   ward?: string
+  /** Regional accent / dialect area */
+  region: RegionId
   consent: boolean
   interviews: Interview[]
   clues: Clue[]
@@ -43,8 +47,7 @@ export interface DraftClue {
 
 export interface Question {
   id: string
-  ta: string
-  en: string
+  text: Record<QuestionLang, string>
 }
 
 /** What the backend (or the mock) returns for one spoken answer */

@@ -2,74 +2,101 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import { ShieldIcon } from '../components/Icons'
+import { getLanguage, LANGUAGES, REGIONS, type LanguageId, type RegionId } from '../lib/languages'
 import { newCaseId, useCases } from '../store/CaseStore'
-import type { CaseLanguage } from '../types'
-
-const LANGS: { value: CaseLanguage; label: string; hint: string }[] = [
-  { value: 'ta', label: 'தமிழ் Tamil', hint: 'Questions read aloud in Tamil' },
-  { value: 'mixed', label: 'Tamil + English', hint: 'For mixed speech' },
-  { value: 'en', label: 'English', hint: 'Questions read aloud in English' },
-]
 
 export default function NewCase() {
   const { createCase } = useCases()
   const navigate = useNavigate()
   const [caseId] = useState(newCaseId)
   const [ward, setWard] = useState('')
-  const [language, setLanguage] = useState<CaseLanguage>('ta')
+  const [language, setLanguage] = useState<LanguageId>('kn')
+  const [region, setRegion] = useState<RegionId>('unknown')
   const [consent, setConsent] = useState(false)
+
+  const lang = getLanguage(language)
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!consent) return
-    createCase({ id: caseId, language, ward: ward.trim() || undefined })
+    createCase({ id: caseId, language, region, ward: ward.trim() || undefined })
     navigate(`/case/${caseId}/interview`)
   }
 
   return (
     <div className="min-h-screen">
       <AppHeader />
-      <main className="mx-auto max-w-xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <h1 className="font-display text-3xl font-bold">New patient case</h1>
         <p className="mt-2 text-muted">The case is anonymous. Only a case ID is used, never a guessed name.</p>
 
-        <form onSubmit={submit} className="mt-8 flex flex-col gap-6 rounded-2xl border border-line bg-white p-6">
-          <div>
-            <span className="text-sm font-semibold text-muted">Case ID</span>
-            <p className="mt-1 font-display text-2xl font-bold">{caseId}</p>
+        <form onSubmit={submit} className="mt-8 flex flex-col gap-7 rounded-2xl border border-line bg-white p-6">
+          <div className="flex flex-wrap items-end gap-6">
+            <div>
+              <span className="text-sm font-semibold text-muted">Case ID</span>
+              <p className="mt-1 font-display text-2xl font-bold">{caseId}</p>
+            </div>
+            <label className="flex min-w-[220px] flex-1 flex-col gap-1.5">
+              <span className="text-sm font-semibold">Ward or bed (optional)</span>
+              <input
+                value={ward}
+                onChange={(e) => setWard(e.target.value)}
+                placeholder="e.g. Ward 6B, Bed 12"
+                className="h-11 rounded-lg border border-line px-3 outline-none focus:border-sea focus:ring-2 focus:ring-sea/20"
+              />
+            </label>
           </div>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold">Ward or bed (optional)</span>
-            <input
-              value={ward}
-              onChange={(e) => setWard(e.target.value)}
-              placeholder="e.g. Ward 6B, Bed 12"
-              className="h-11 rounded-lg border border-line px-3 outline-none focus:border-sea focus:ring-2 focus:ring-sea/20"
-            />
-          </label>
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1.5 text-sm font-semibold">Patient’s preferred language</legend>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {LANGS.map((l) => (
+          <fieldset>
+            <legend className="mb-2 text-sm font-semibold">Language the patient speaks</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+              {LANGUAGES.map((l) => (
                 <label
-                  key={l.value}
-                  className={`cursor-pointer rounded-xl border p-3 ${language === l.value ? 'border-sea bg-sea-50' : 'border-line'}`}
+                  key={l.id}
+                  className={`cursor-pointer rounded-xl border p-3 ${language === l.id ? 'border-sea bg-sea-50' : 'border-line hover:border-sea/50'}`}
                 >
                   <input
                     type="radio"
                     name="lang"
-                    value={l.value}
-                    checked={language === l.value}
-                    onChange={() => setLanguage(l.value)}
+                    value={l.id}
+                    checked={language === l.id}
+                    onChange={() => setLanguage(l.id)}
                     className="sr-only"
                   />
-                  <span className="block font-semibold">{l.label}</span>
-                  <span className="text-xs text-muted">{l.hint}</span>
+                  <span className="block text-[15px] font-semibold">{l.native}</span>
+                  {l.label !== l.native && <span className="text-xs text-muted">{l.label}</span>}
                 </label>
               ))}
             </div>
+            {lang.note && (
+              <p className={`mt-2 text-sm ${lang.browserModel ? 'text-muted' : 'text-warn'}`}>{lang.note}</p>
+            )}
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-2 text-sm font-semibold">Accent / region (if known)</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {REGIONS.map((r) => (
+                <label
+                  key={r.id}
+                  className={`cursor-pointer rounded-xl border px-3 py-2.5 ${region === r.id ? 'border-sea bg-sea-50' : 'border-line hover:border-sea/50'}`}
+                >
+                  <input
+                    type="radio"
+                    name="region"
+                    value={r.id}
+                    checked={region === r.id}
+                    onChange={() => setRegion(r.id)}
+                    className="sr-only"
+                  />
+                  <span className="block text-sm font-semibold">{r.label}</span>
+                  <span className="text-xs text-muted">{r.places}</span>
+                </label>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-muted">
+              The accent helps the speech service. It is also a clue in itself, and is saved as unverified.
+            </p>
           </fieldset>
 
           <label className="flex items-start gap-3 rounded-xl bg-mint-50 p-4">
@@ -92,7 +119,7 @@ export default function NewCase() {
           >
             Start interview
           </button>
-          <p className="-mt-2 flex items-center gap-2 text-xs text-muted">
+          <p className="-mt-4 flex items-center gap-2 text-xs text-muted">
             <ShieldIcon size={14} /> Recording cannot start without permission.
           </p>
         </form>

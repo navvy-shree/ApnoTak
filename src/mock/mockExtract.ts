@@ -1,7 +1,8 @@
 import type { CaseLanguage, DraftClue, ProcessResult } from '../types'
 import { GAZETTEER, NAME_SPELLINGS, PHRASE_TRANSLATIONS, WORD_TRANSLATIONS } from './gazetteer'
 
-const TAMIL = /[஀-௿]/
+// Any character outside Latin script means an Indian-language script
+const INDIC = /[^\u0000-ɏ…]/
 
 function normalise(text: string) {
   return text.replace(/\.\.\./g, '…').replace(/\s+/g, ' ').trim()
@@ -10,12 +11,12 @@ function normalise(text: string) {
 function roughTranslate(text: string): { translation: string; rough: boolean } {
   const clean = normalise(text)
   if (PHRASE_TRANSLATIONS[clean]) return { translation: PHRASE_TRANSLATIONS[clean], rough: false }
-  if (!TAMIL.test(clean)) return { translation: clean, rough: false }
+  if (!INDIC.test(clean)) return { translation: clean, rough: false }
 
   const words = clean.split(/(\s+|…|,)/)
   const out = words.map((w) => {
-    if (!TAMIL.test(w)) return w
-    const entry = GAZETTEER.find((g) => g.aliases.some((a) => TAMIL.test(a) && w.startsWith(a)))
+    if (!INDIC.test(w)) return w
+    const entry = GAZETTEER.find((g) => g.aliases.some((a) => INDIC.test(a) && w.startsWith(a)))
     if (entry) return entry.value
     if (NAME_SPELLINGS[w]) return NAME_SPELLINGS[w]
     const key = Object.keys(WORD_TRANSLATIONS).find((k) => w.startsWith(k))
@@ -27,8 +28,8 @@ function roughTranslate(text: string): { translation: string; rough: boolean } {
 function findName(text: string): string | null {
   const en = text.match(/(?:name is|named|called)\s+([A-Za-z]+)/i)
   if (en) return en[1][0].toUpperCase() + en[1].slice(1)
-  const ta = text.match(/(?:பேரு|பெயர்)\s*([஀-௿]+)/)
-  if (ta) return NAME_SPELLINGS[ta[1]] ?? ta[1]
+  const indic = text.match(/(?:ಹೆಸರು|ಹೆಸ್ರು|नाम|नाव|పేరు|نام)\s*([^\s…,.?]+)/)
+  if (indic) return NAME_SPELLINGS[indic[1]] ?? indic[1]
   return null
 }
 
@@ -55,7 +56,7 @@ function describe(clues: DraftClue[]): string | null {
 }
 
 /** Offline stand-in for POST /api/process-answer */
-export async function mockProcessAnswer(text: string, _lang: CaseLanguage, confidence: number | null): Promise<ProcessResult> {
+export async function mockProcessAnswer(text: string, _lang: CaseLanguage, _region: string, confidence: number | null): Promise<ProcessResult> {
   await new Promise((r) => setTimeout(r, 600)) // feels like a network call
   const lower = ` ${normalise(text).toLowerCase()} `
 

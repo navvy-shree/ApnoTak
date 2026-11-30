@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { CaseLanguage, Clue, DraftClue, Interview, PatientCase } from '../types'
+import { getLanguage, getRegion, type RegionId } from '../lib/languages'
 
-const STORAGE_KEY = 'pehchaan.cases.v1'
+const STORAGE_KEY = 'pehchaan.cases.v2'
 
 const uid = () => Math.random().toString(36).slice(2, 10)
 const now = () => new Date().toISOString()
@@ -12,7 +13,7 @@ export function newCaseId() {
 
 interface CaseStore {
   cases: Record<string, PatientCase>
-  createCase: (opts: { id: string; language: CaseLanguage; ward?: string }) => PatientCase
+  createCase: (opts: { id: string; language: CaseLanguage; region: RegionId; ward?: string }) => PatientCase
   startInterview: (caseId: string) => Interview | null
   endInterview: (caseId: string) => void
   saveClues: (caseId: string, drafts: DraftClue[], source: { original: string; translation: string; confidence: number | null }) => void
@@ -50,15 +51,32 @@ export function CaseProvider({ children }: { children: ReactNode }) {
     setCases((all) => (all[id] ? { ...all, [id]: fn(all[id]) } : all))
   }, [])
 
-  const createCase: CaseStore['createCase'] = useCallback(({ id, language, ward }) => {
+  const createCase: CaseStore['createCase'] = useCallback(({ id, language, region, ward }) => {
+    const first: Interview = { id: uid(), number: 1, startedAt: now() }
+    const langLabel = getLanguage(language).label
+    const intake = region === 'unknown' ? langLabel : `${langLabel} (${getRegion(region).label} accent)`
     const c: PatientCase = {
       id,
       createdAt: now(),
       language,
+      region,
       ward,
       consent: true,
-      interviews: [{ id: uid(), number: 1, startedAt: now() }],
-      clues: [],
+      interviews: [first],
+      clues: [
+        {
+          id: uid(),
+          type: 'Language',
+          value: intake,
+          original: 'Noted by staff at intake',
+          translation: 'Noted by staff at intake',
+          interviewId: first.id,
+          interviewNumber: 1,
+          date: now(),
+          status: 'unverified',
+          confidence: null,
+        },
+      ],
     }
     setCases((all) => ({ ...all, [id]: c }))
     return c
@@ -116,13 +134,14 @@ export function CaseProvider({ children }: { children: ReactNode }) {
     const demo: PatientCase = {
       id,
       createdAt: '2026-11-27T09:30:00.000Z',
-      language: 'ta',
+      language: 'kn',
+      region: 'old-mysuru',
       ward: 'Ward 6B',
       consent: true,
       interviews: [first, { id: uid(), number: 2, startedAt: now() }],
       clues: [
-        { ...base, id: uid(), type: 'Place', value: 'Villupuram', original: 'விழுப்புரம்… பஸ்', translation: 'Villupuram… bus', confidence: 0.61 },
-        { ...base, id: uid(), type: 'Language', value: 'Tamil', original: 'Spoke only Tamil on admission', translation: 'Spoke only Tamil on admission', confidence: null },
+        { ...base, id: uid(), type: 'Place', value: 'Mysuru', original: 'ಮೈಸೂರು… ಬಸ್', translation: 'Mysuru… bus', confidence: 0.61 },
+        { ...base, id: uid(), type: 'Language', value: 'Kannada (Old Mysuru accent)', original: 'Spoke only Kannada on admission', translation: 'Spoke only Kannada on admission', confidence: null },
       ],
     }
     setCases((all) => ({ ...all, [id]: demo }))

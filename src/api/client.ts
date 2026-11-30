@@ -15,11 +15,13 @@ export interface ProcessAnswerInput {
   questionId: string
   text: string
   language: CaseLanguage
+  /** Regional accent / dialect area, a hint for speech and extraction */
+  region: string
   confidence: number | null
 }
 
 export async function processAnswer(input: ProcessAnswerInput): Promise<ProcessResult> {
-  if (USE_MOCK) return mockProcessAnswer(input.text, input.language, input.confidence)
+  if (USE_MOCK) return mockProcessAnswer(input.text, input.language, input.region, input.confidence)
 
   const res = await fetch(`${API_URL}/api/process-answer`, {
     method: 'POST',
