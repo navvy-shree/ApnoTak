@@ -40,7 +40,7 @@ def _real_key(value: str) -> str:
 
 
 GROQ_API_KEY = _real_key(os.getenv("GROQ_API_KEY", ""))
-GROQ_MODEL = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b").strip() or "qwen/qwen3.8-27b"
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip() or "llama-3.3-70b-versatile"
 GROQ_STT_MODEL = os.getenv("GROQ_STT_MODEL", "whisper-large-v3").strip() or "whisper-large-v3"
 GROQ_BASE_URL = (
     os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").strip().rstrip("/")
@@ -240,7 +240,8 @@ async def process_answer(req: ProcessAnswerRequest):
     if response.status_code >= 500:
         raise HTTPException(502, "Groq service is temporarily unavailable. Please retry.")
     if response.status_code != 200:
-        raise HTTPException(502, "Groq rejected the answer-processing request.")
+        detail = response.text[:300]
+        raise HTTPException(502, f"Groq rejected the answer-processing request: {detail}")
 
     try:
         content = response.json()["choices"][0]["message"]["content"]

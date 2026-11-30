@@ -91,6 +91,14 @@ export interface ProcessAnswerInput {
 }
 
 export async function processAnswer(input: ProcessAnswerInput): Promise<ProcessResult> {
-  if (USE_MOCK) return mockProcessAnswer(input.text, input.language, input.region, input.confidence)
-  return postJson<ProcessResult>('/api/process-answer', input)
+  const offline = () => mockProcessAnswer(input.text, input.language, input.region, input.confidence)
+  if (USE_MOCK) return offline()
+  try {
+    return await postJson<ProcessResult>('/api/process-answer', input)
+  } catch (e) {
+    // No key, rate limit or provider error: keep the interview going with the
+    // offline keyword matcher instead of stopping on an error.
+    console.warn('AI clue extraction unavailable, using offline matcher:', e)
+    return offline()
+  }
 }

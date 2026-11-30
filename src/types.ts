@@ -67,7 +67,7 @@ export interface FinalSpeech {
   confidence: number | null
   quiet?: boolean
   detectedLanguage?: string
-  source?: 'groq' | 'typed' | 'sample'
+  source?: 'groq' | 'browser' | 'typed' | 'sample'
 }
 
 export interface Lead {

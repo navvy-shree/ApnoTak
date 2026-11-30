@@ -143,7 +143,7 @@ Every variable is listed with a placeholder in **`.env.example`** (root). All ar
 | Variable | Default | Used by | Purpose |
 |---|---|---|---|
 | `GROQ_API_KEY` | *(empty)* | api | Shared Groq API key for Whisper transcription and translation/clue extraction. Empty returns 503 for provider-backed requests. **Server only.** |
-| `GROQ_MODEL` | `qwen/qwen3.8-27b` | api | Groq model used for one-call answer processing |
+| `GROQ_MODEL` | `llama-3.3-70b-versatile` | api | Groq model used for one-call answer processing |
 | `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | api | Groq OpenAI-compatible API base URL |
 | `GROQ_STT_MODEL` | `whisper-large-v3` | api | Groq transcription model |
 | `ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:5173` | api | Frontend URLs allowed to call the API |

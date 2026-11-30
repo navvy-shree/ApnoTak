@@ -106,7 +106,7 @@ class ProcessAnswerTests(unittest.TestCase):
             url,
             "https://api.groq.com/openai/v1/chat/completions",
         )
-        self.assertEqual(request_kwargs["json"]["model"], "qwen/qwen3.8-27b")
+        self.assertEqual(request_kwargs["json"]["model"], "llama-3.3-70b-versatile")
         self.assertEqual(request_kwargs["headers"]["Authorization"], "Bearer test-groq-key")
 
     def test_no_clues_returns_empty_list_and_null_understood(self):

@@ -5,6 +5,7 @@ import CluePanel from '../components/CluePanel'
 import { AlertIcon, KeyboardIcon, MicIcon, SpeakerIcon, StopIcon } from '../components/Icons'
 import { processAnswer, USE_MOCK } from '../api/client'
 import { useGroqRecorder } from '../hooks/useGroqRecorder'
+import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
 import { STATUS_TEXT, useBackendStatus } from '../hooks/useBackendStatus'
 import { useDuckMusic } from '../hooks/useMusic'
 import { GAZETTEER, NAME_SPELLINGS } from '../mock/gazetteer'
@@ -47,7 +48,7 @@ export default function Interview() {
   const tts = useSpeak()
   const ttsLang = QUESTION_LANG_SPEECH[lang]
   const backend = useBackendStatus()
-  const [speechMeta, setSpeechMeta] = useState<{ quiet: boolean; detected?: string; source: 'groq' | 'typed' | 'sample' } | null>(null)
+  const [speechMeta, setSpeechMeta] = useState<{ quiet: boolean; detected?: string; source: 'groq' | 'browser' | 'typed' | 'sample' } | null>(null)
   const sttCodes = useMemo(() => (lang === 'en' ? ['en'] : langInfo.sttCodes), [lang, langInfo])
   // Place names and other uncommon words retained for API compatibility.
   const dictionary = useMemo(
@@ -94,9 +95,14 @@ export default function Interview() {
     [patientCase, question.id],
   )
 
-  const rec = useGroqRecorder(sttCodes, dictionary, handleFinal)
+  // Groq Whisper when the backend has a key; otherwise the browser's own speech
+  // recognition, so the mic works for anyone running the app without keys.
+  const engine: 'groq' | 'browser' = backend === 'ready' ? 'groq' : 'browser'
+  const groqRec = useGroqRecorder(sttCodes, dictionary, handleFinal)
+  const browserRec = useSpeechRecognition(lang === 'en' ? 'en-IN' : QUESTION_LANG_SPEECH[patientQL], handleFinal)
+  const rec = engine === 'groq' ? groqRec : browserRec
   // Keep music out of recordings and away from the read-aloud voice
-  useDuckMusic('recording', rec.listening)
+  useDuckMusic('recording', groqRec.listening || browserRec.listening)
   useDuckMusic('read-aloud', tts.speaking)
 
   // Read each new question aloud (browsers may block this until the first tap).
@@ -175,7 +181,8 @@ export default function Interview() {
   }
 
   const finish = () => {
-    rec.stop()
+    groqRec.stop()
+    browserRec.stop()
     tts.cancel()
     endInterview(patientCase.id)
     setPhase('done')
@@ -191,7 +198,9 @@ export default function Interview() {
 
   const mmss = `${Math.floor(rec.elapsed / 60)}:${String(rec.elapsed % 60).padStart(2, '0')}`
   const micLabel = listening
-    ? `Recording ${mmss} · tap to stop`
+    ? engine === 'groq'
+      ? `Recording ${mmss} · tap to stop`
+      : 'Listening… tap to stop'
     : rec.busy
       ? 'Transcribing with Groq Whisper…'
       : phase === 'processing'
@@ -315,7 +324,7 @@ export default function Interview() {
                   {listening && rec.interim && <p className="text-base text-ink">{rec.interim}</p>}
                   {!listening && phase === 'ready' && !note && !rec.error && (
                     <p className="text-sm text-muted">
-                      Recording {lang === 'en' ? 'English' : langInfo.label} for Groq Whisper. Mixed speech and regional accents are fine.
+                      Listening for {lang === 'en' ? 'English' : langInfo.label} with {engine === 'groq' ? 'Groq Whisper' : 'browser speech'}. Mixed speech and regional accents are fine.
                     </p>
                   )}
                   {note && <p className="text-sm font-semibold text-sea">{note}</p>}
@@ -323,11 +332,15 @@ export default function Interview() {
                     <p className="flex items-center gap-1.5 text-sm font-semibold text-danger"><AlertIcon size={16} /> {rec.error}</p>
                   )}
                   {!rec.supported && (
-                    <p className="text-sm text-warn">This browser can’t record audio. Try a browser with microphone recording support, or type the answer below.</p>
+                    <p className="text-sm text-warn">
+                      {engine === 'groq'
+                        ? 'This browser can’t record audio. Try Chrome or Edge, or type the answer below.'
+                        : 'Browser speech isn’t available here. Use Chrome or Edge, add a Groq key, or type the answer below.'}
+                    </p>
                   )}
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <span className="rounded-lg bg-mint-100 px-2.5 py-1.5 text-xs font-semibold text-muted">
-                      Groq Whisper · {STATUS_TEXT[backend]}
+                      {engine === 'groq' ? 'Groq Whisper · connected' : `Browser speech · Groq ${STATUS_TEXT[backend]}`}
                     </span>
                     <button type="button" onClick={() => setShowTyped(!showTyped)} className="flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-sea">
                       <KeyboardIcon size={16} /> {showTyped ? 'Hide typing' : 'Type instead'}
@@ -378,7 +391,9 @@ export default function Interview() {
                       <span className="text-[13px] text-muted">
                         {speechMeta?.source === 'groq'
                           ? `Transcribed by Groq Whisper${speechMeta.detected ? ` · detected: ${langName(speechMeta.detected)}` : ''}`
-                          : speechMeta?.source === 'typed'
+                          : speechMeta?.source === 'browser'
+                            ? 'Browser speech recognition'
+                            : speechMeta?.source === 'typed'
                             ? 'Typed answer'
                             : 'Sample answer'}
                       </span>
