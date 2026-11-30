@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import { ShieldIcon } from '../components/Icons'
-import { getLanguage, LANGUAGE_GROUPS, LANGUAGES, REGIONS, type LanguageId, type RegionId } from '../lib/languages'
+import { getLanguage, LANGUAGE_GROUPS, LANGUAGES, regionsFor, type LanguageId, type RegionId } from '../lib/languages'
 import { newCaseId, useCases } from '../store/CaseStore'
 
 export default function NewCase() {
@@ -15,6 +15,14 @@ export default function NewCase() {
   const [consent, setConsent] = useState(false)
 
   const lang = getLanguage(language)
+  const regions = regionsFor(lang)
+  const karnatakaAccents = regions.length > 2
+
+  const chooseLanguage = (id: LanguageId) => {
+    setLanguage(id)
+    // Drop a Karnataka accent that no longer applies to the new language
+    if (!regionsFor(getLanguage(id)).some((r) => r.id === region)) setRegion('unknown')
+  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -64,7 +72,7 @@ export default function NewCase() {
                         name="lang"
                         value={l.id}
                         checked={language === l.id}
-                        onChange={() => setLanguage(l.id)}
+                        onChange={() => chooseLanguage(l.id)}
                         className="sr-only"
                       />
                       <span className="block text-[15px] font-semibold">{l.native}</span>
@@ -85,7 +93,7 @@ export default function NewCase() {
           <fieldset>
             <legend className="mb-2 text-sm font-semibold">Accent / region (if known)</legend>
             <div className="grid gap-2 sm:grid-cols-2">
-              {REGIONS.map((r) => (
+              {regions.map((r) => (
                 <label
                   key={r.id}
                   className={`cursor-pointer rounded-xl border px-3 py-2.5 ${region === r.id ? 'border-sea bg-sea-50' : 'border-line hover:border-sea/50'}`}
@@ -103,6 +111,11 @@ export default function NewCase() {
                 </label>
               ))}
             </div>
+            {!karnatakaAccents && (
+              <p className="mt-2 text-xs text-muted">
+                Karnataka’s regional accents are listed for Karnataka languages and English.
+              </p>
+            )}
             <p className="mt-2 text-xs text-muted">
               The accent helps interpret the recording. It is also a clue in itself, and is saved as unverified.
             </p>

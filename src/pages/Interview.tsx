@@ -233,11 +233,6 @@ export default function Interview() {
           ))}
         </div>
         <span className="rounded-full bg-mint-100 px-2.5 py-1 text-xs font-semibold text-ink">Consent recorded</span>
-        {interview && phase !== 'done' && (
-          <button type="button" onClick={finish} className="cursor-pointer rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold hover:border-sea">
-            End interview
-          </button>
-        )}
       </AppHeader>
 
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -256,7 +251,7 @@ export default function Interview() {
                     Start another interview
                   </button>
                 )}
-                <Link to="/" className="inline-flex h-11 items-center rounded-xl border border-line bg-surface px-5 font-semibold text-ink no-underline hover:border-sea">
+                <Link to="/" className="fx inline-flex h-11 items-center rounded-xl border border-line bg-surface px-5 font-semibold text-ink no-underline hover:border-sea">
                   Back to cases
                 </Link>
               </div>
@@ -453,6 +448,13 @@ export default function Interview() {
                 </>
               )}
             </>
+          )}
+          {interview && phase !== 'done' && (
+            <div className="flex justify-end">
+              <button type="button" onClick={finish} className="h-11 cursor-pointer rounded-xl border border-line bg-surface px-5 font-semibold hover:border-sea">
+                End interview
+              </button>
+            </div>
           )}
         </section>
 

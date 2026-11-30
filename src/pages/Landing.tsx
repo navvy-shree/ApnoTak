@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import OrbMark from '../components/OrbMark'
 import ClueScan from '../components/ClueScan'
@@ -9,10 +10,26 @@ import { activeInterview, useCases } from '../store/CaseStore'
 import { STATUS_TEXT, useBackendStatus } from '../hooks/useBackendStatus'
 
 const CHIPS = [
-  { pos: 'left-1/2 top-0 -translate-x-1/2', label: 'Voice-first' },
-  { pos: 'right-0 top-1/2 -translate-y-1/2', label: 'Indian languages' },
-  { pos: 'left-1/2 bottom-0 -translate-x-1/2', label: 'Human-verified leads' },
-  { pos: 'left-0 top-1/2 -translate-y-1/2', label: 'For hospital staff' },
+  {
+    pos: 'left-1/2 top-0 -translate-x-1/2',
+    label: 'Voice-first',
+    detail: 'Questions are read aloud and the patient simply answers. No forms, no reading or writing needed.',
+  },
+  {
+    pos: 'right-0 top-1/2 -translate-y-1/2',
+    label: 'Indian languages',
+    detail: 'Kannada and 18 more languages, with regional accents and mixed speech understood.',
+  },
+  {
+    pos: 'left-1/2 bottom-0 -translate-x-1/2',
+    label: 'Human-verified leads',
+    detail: 'Every place, name or landmark stays unverified until a staff member checks it.',
+  },
+  {
+    pos: 'left-0 top-1/2 -translate-y-1/2',
+    label: 'For hospital staff',
+    detail: 'One question at a time on a phone or ward computer, picking up where the last shift left off.',
+  },
 ]
 
 const STEPS = [
@@ -26,6 +43,8 @@ export default function Landing() {
   const { cases, loadDemoCase, startInterview } = useCases()
   const backend = useBackendStatus()
   const navigate = useNavigate()
+  const [chip, setChip] = useState<string | null>(null)
+  const activeChip = CHIPS.find((c) => c.label === chip)
   const list = Object.values(cases).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
   const openDemo = () => {
@@ -68,21 +87,20 @@ export default function Landing() {
             <p className="mt-4 max-w-xl text-2xl font-medium leading-snug text-ink">{APP_TAGLINE}</p>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
               Some patients arrive unable to say who they are. They may remember only a village, a temple or a sister’s
-              name. {APP_NAME} helps hospital staff collect those pieces by voice, in Kannada, the other languages
-              of Karnataka and supported Indian languages, and connect them across interviews.
+              name. {APP_NAME} helps hospital staff collect those pieces by voice, in Indian languages, and connect them across interviews.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/new"
-                className="inline-flex h-12 items-center gap-2 rounded-xl bg-sea px-6 font-semibold text-white no-underline shadow-sm hover:bg-sea-dark"
+                className="fx inline-flex h-12 items-center gap-2 rounded-xl bg-sea px-6 font-semibold text-white no-underline shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-sea-dark hover:shadow-[0_8px_24px_rgba(37,99,235,0.45)] active:translate-y-0"
               >
                 Start a new case <ArrowRight />
               </Link>
               <button
                 type="button"
                 onClick={openDemo}
-                className="inline-flex h-12 cursor-pointer items-center rounded-xl border border-line bg-surface px-6 font-semibold text-ink hover:border-sea"
+                className="inline-flex h-12 cursor-pointer items-center rounded-xl border border-line bg-surface px-6 font-semibold text-ink transition duration-200 hover:-translate-y-0.5 hover:border-sea active:translate-y-0"
               >
                 Open demo case
               </button>
@@ -94,26 +112,50 @@ export default function Landing() {
             </p>
           </div>
 
-          <div className="relative mx-auto aspect-square w-full max-w-[520px]">
+          <div className="mx-auto w-full max-w-[520px]">
+          <div className="relative aspect-square w-full">
             <div className="absolute inset-10">
               <OrbMark size={440} animated className="h-full w-full" />
             </div>
             <ClueScan />
-            {CHIPS.map((c) => (
-              <span
-                key={c.label}
-                className={`absolute ${c.pos} rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold text-ink shadow-sm`}
-              >
-                {c.label}
-              </span>
-            ))}
+            {CHIPS.map((c) => {
+              const on = chip === c.label
+              return (
+                <button
+                  key={c.label}
+                  type="button"
+                  aria-pressed={on}
+                  aria-controls="chip-detail"
+                  onClick={() => setChip(on ? null : c.label)}
+                  className={`absolute ${c.pos} z-10 flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 font-display text-[13px] font-semibold shadow-sm transition duration-200 hover:scale-105 hover:border-sea hover:shadow-[0_0_18px_rgba(59,130,246,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sea ${
+                    on ? 'border-sea bg-sea text-white' : 'border-line bg-surface text-ink'
+                  }`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${on ? 'bg-white' : 'animate-pulse bg-sea'}`} />
+                  {c.label}
+                </button>
+              )
+            })}
+          </div>
+          <p
+            id="chip-detail"
+            aria-live="polite"
+            className={`mt-3 min-h-[3.25rem] rounded-xl border px-4 py-3 text-center text-sm leading-relaxed transition duration-300 ${
+              activeChip ? 'border-sea/40 bg-surface/90 text-ink opacity-100' : 'border-transparent text-muted opacity-80'
+            }`}
+          >
+            {activeChip ? activeChip.detail : 'Tap a label around the orb to learn more.'}
+          </p>
           </div>
         </section>
 
         <section className="grid gap-4 pb-12 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s) => (
-            <div key={s.n} className="rounded-2xl border border-line bg-surface/85 p-5">
-              <span className="font-display text-sm font-bold text-sea">{s.n}</span>
+            <div
+              key={s.n}
+              className="group rounded-2xl border border-line bg-surface/85 p-5 transition duration-200 hover:-translate-y-1 hover:border-sea hover:shadow-[0_8px_30px_rgba(59,130,246,0.25)]"
+            >
+              <span className="font-mono text-sm font-semibold text-sea transition group-hover:tracking-widest">{s.n}</span>
               <h2 className="mt-2 font-display text-lg font-bold">{s.title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.body}</p>
             </div>
@@ -138,7 +180,7 @@ export default function Landing() {
                     <button
                       type="button"
                       onClick={() => continueCase(c.id)}
-                      className="h-10 shrink-0 cursor-pointer rounded-lg bg-mint-100 px-4 text-sm font-semibold text-ink hover:bg-mint-200"
+                      className="h-10 shrink-0 cursor-pointer rounded-lg bg-mint-100 px-4 text-sm font-semibold text-ink transition duration-200 hover:bg-sea hover:text-white active:scale-95"
                     >
                       {active ? 'Continue' : 'New interview'}
                     </button>

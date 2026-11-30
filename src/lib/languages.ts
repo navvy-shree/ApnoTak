@@ -158,6 +158,19 @@ export const REGIONS: RegionInfo[] = [
   { id: 'unknown', label: 'Not sure', places: 'Accent not known yet' },
 ]
 
+/** Link languages commonly spoken with a Karnataka accent (besides Karnataka's own languages). */
+const KARNATAKA_ACCENT_LINK_LANGS: LanguageId[] = ['en']
+
+/**
+ * Accent choices that make sense for a language. Karnataka's regional accents
+ * only apply to Karnataka languages and common link languages; for others
+ * (e.g. Bengali) only "Outside Karnataka" and "Not sure" are offered.
+ */
+export function regionsFor(lang: LanguageInfo): RegionInfo[] {
+  if (lang.group === 'karnataka' || KARNATAKA_ACCENT_LINK_LANGS.includes(lang.id)) return REGIONS
+  return REGIONS.filter((r) => r.id === 'outside' || r.id === 'unknown')
+}
+
 export function getRegion(id?: string): RegionInfo {
   return REGIONS.find((r) => r.id === id) ?? REGIONS[REGIONS.length - 1]
 }
