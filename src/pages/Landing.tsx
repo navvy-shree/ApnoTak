@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import OrbMark from '../components/OrbMark'
 import ThemeToggle from '../components/ThemeToggle'
+import MusicToggle from '../components/MusicToggle'
 import { ArrowRight, MicIcon, ShieldIcon } from '../components/Icons'
 import { APP_NAME, APP_TAGLINE, TEAM_NAME } from '../config'
 import { activeInterview, useCases } from '../store/CaseStore'
@@ -51,6 +52,7 @@ export default function Landing() {
             Wispr Flow: {STATUS_TEXT[backend]}
           </span>
           <span className="hidden sm:inline">Build for Bharat · team {TEAM_NAME}</span>
+          <MusicToggle />
           <ThemeToggle />
         </div>
       </header>

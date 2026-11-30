@@ -6,6 +6,7 @@ import { AlertIcon, KeyboardIcon, MicIcon, SpeakerIcon, StopIcon } from '../comp
 import { DEFAULT_STT_ENGINE, processAnswer, USE_MOCK, type SttEngine } from '../api/client'
 import { useWisprRecorder } from '../hooks/useWisprRecorder'
 import { STATUS_TEXT, useBackendStatus } from '../hooks/useBackendStatus'
+import { useDuckMusic } from '../hooks/useMusic'
 import { GAZETTEER, NAME_SPELLINGS } from '../mock/gazetteer'
 import { useSpeak } from '../hooks/useSpeak'
 import { useSpeechRecognition, type FinalSpeech } from '../hooks/useSpeechRecognition'
@@ -101,6 +102,9 @@ export default function Interview() {
   const browserRec = useSpeechRecognition(recLang, handleFinal)
   const wisprRec = useWisprRecorder(wisprCodes, dictionary, handleFinal)
   const rec = engine === 'wispr' ? wisprRec : browserRec
+  // Keep music out of recordings and away from the read-aloud voice
+  useDuckMusic('recording', browserRec.listening || wisprRec.listening)
+  useDuckMusic('read-aloud', tts.speaking)
 
   // Read each new question aloud (browsers may block this until the first tap).
   useEffect(() => {

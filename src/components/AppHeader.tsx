@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import OrbMark from './OrbMark'
 import { APP_NAME } from '../config'
 import ThemeToggle from './ThemeToggle'
+import MusicToggle from './MusicToggle'
 
 export default function AppHeader({ children }: { children?: ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export default function AppHeader({ children }: { children?: ReactNode }) {
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           {children}
+          <MusicToggle />
           <ThemeToggle />
         </div>
       </div>

@@ -62,7 +62,9 @@ Sending one code forces Wispr into that language; sending several lets it pick o
 
 Staff also pick the patient's **regional accent** when known: Old Mysuru & Bengaluru, North Karnataka, Kalyana-Karnataka, Coastal, Malnad, Kodagu or outside Karnataka. It is saved as an unverified clue, since an accent can itself point towards a region. Karnataka place names are sent to Wispr as dictionary words so they are spelled correctly.
 
-**Light and dark mode.** The sun/moon button in the header switches theme. It starts from the device setting and remembers the choice.
+**Light and dark mode.** The sun/moon button in the header switches theme, and the orb logo switches between dark glass and a frosted pearl. It starts from the device setting and remembers the choice.
+
+**Background music (optional).** The music-note button plays calm ambient chords generated live in the browser (Web Audio API, no audio files or licences). It is off by default, and fades almost to silence while the mic is recording or a question is read aloud, so it never ends up in a patient's recorded answer.
 
 ### Safety rules built into the UI
 
@@ -214,6 +216,7 @@ src/
   lib/analysis.ts          contradictions and lead matching
   lib/languages.ts         languages, Wispr codes, regional accents
   lib/wav.ts               audio → 16 kHz WAV encoder
+  lib/ambient.ts           generated ambient background music
   mock/                    questions, keyword list, fictional reference areas, mock extractor
   pages/                   Landing, NewCase, Interview
   store/CaseStore.tsx      cases, interviews and clues (localStorage)
