@@ -31,8 +31,8 @@ export default function CluePanel({ clues, currentInterviewId }: { clues: Clue[]
   return (
     <aside className="flex min-h-0 flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-base font-bold">Clues so far</h2>
-        <span className="text-[13px] text-muted">{clues.length} clues</span>
+        <h2 className="font-display text-base font-bold text-white">Clues so far</h2>
+        <span className="text-[13px] text-white/80">{clues.length} clues</span>
       </div>
 
       {contradictions.map((c) => (
@@ -46,7 +46,7 @@ export default function CluePanel({ clues, currentInterviewId }: { clues: Clue[]
 
       <div className="flex max-h-[560px] min-h-0 flex-col gap-2.5 overflow-auto">
         {clues.length === 0 && (
-          <p className="rounded-xl border border-dashed border-line bg-white/60 p-4 text-sm text-muted">
+          <p className="rounded-xl border border-dashed border-white/40 bg-white/90 p-4 text-sm text-muted">
             Nothing saved yet. Confirmed answers will appear here with the patient's exact words.
           </p>
         )}

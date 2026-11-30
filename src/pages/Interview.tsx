@@ -110,12 +110,12 @@ export default function Interview() {
 
   if (!patientCase) {
     return (
-      <div className="min-h-screen">
+      <div className="app-bg min-h-screen">
         <AppHeader />
         <main className="mx-auto max-w-xl px-6 py-16 text-center">
-          <h1 className="font-display text-2xl font-bold">Case not found</h1>
-          <p className="mt-2 text-muted">It may have been created in another browser.</p>
-          <Link to="/" className="mt-6 inline-block font-semibold text-sea">Back to home</Link>
+          <h1 className="font-display text-2xl font-bold text-white">Case not found</h1>
+          <p className="mt-2 text-white/80">It may have been created in another browser.</p>
+          <Link to="/" className="mt-6 inline-block font-semibold text-white underline">Back to home</Link>
         </main>
       </div>
     )
@@ -207,7 +207,7 @@ export default function Interview() {
         : 'Tap the mic, then let the patient answer'
 
   return (
-    <div className="min-h-screen">
+    <div className="app-bg min-h-screen">
       <AppHeader>
         <span className="text-sm text-muted">
           Case <b className="text-ink">{patientCase.id}</b>
