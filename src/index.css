@@ -124,6 +124,14 @@ body {
   50% { transform: scaleY(1); }
 }
 
+.scanlines {
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+.dark .scanlines {
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 3px);
+}
+
 .orb-spin {
   animation: orb-spin 60s linear infinite;
 }

@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import OrbMark from '../components/OrbMark'
+import ClueScan from '../components/ClueScan'
 import ThemeToggle from '../components/ThemeToggle'
 import MusicToggle from '../components/MusicToggle'
 import { ArrowRight, MicIcon, ShieldIcon } from '../components/Icons'
@@ -97,6 +98,7 @@ export default function Landing() {
             <div className="absolute inset-10">
               <OrbMark size={440} animated className="h-full w-full" />
             </div>
+            <ClueScan />
             {CHIPS.map((c) => (
               <span
                 key={c.label}
